@@ -21,6 +21,17 @@ class AuthController extends BaseController
         return view('auth/login');
     }
 
+    public function loginAdmin()
+    {
+        if (session()->get('logged_in')) {
+            if (session()->get('peran') === 'admin') {
+                return redirect()->to('/admin/dashboard');
+            }
+            return redirect()->to('/dashboard');
+        }
+        return view('auth/login_admin');
+    }
+
     public function attemptLogin()
     {
         if (session()->get('logged_in')) {
@@ -43,8 +54,9 @@ class AuthController extends BaseController
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
         }
 
-        $loginId  = trim((string) $this->request->getPost('login_id')); 
+        $loginId  = trim((string) $this->request->getPost('login_id'));
         $password = (string) $this->request->getPost('kata_sandi');
+        $asAdmin  = $this->request->getPost('as_admin') === '1';
 
         // Pembatasan percobaan login (anti brute-force)
         $throttleKey = 'login_' . md5($this->request->getIPAddress() . '|' . strtolower($loginId));
@@ -58,7 +70,7 @@ class AuthController extends BaseController
             session()->regenerate(true);
             session()->set([
                 'logged_in' => true,
-                'peran'     => 'admin', // Diubah dari 'role' menjadi 'peran' agar sinkron dengan filter
+                'peran'     => 'admin',
                 'nama'      => 'Administrator Perpustakaan',
                 'message'   => 'Anda masuk sebagai admin'
             ]);
@@ -76,6 +88,12 @@ class AuthController extends BaseController
         $valid = password_verify($password, $hash);
 
         if ($user && $valid) {
+            // Halaman Login Admin hanya boleh dipakai akun berperan admin
+            if ($asAdmin && $user['peran'] !== 'admin') {
+                return redirect()->back()
+                    ->with('error', 'Akun ini bukan akun Admin. Silakan gunakan Login Anggota.');
+            }
+
             session()->regenerate(true);
 
             session()->set([
@@ -84,7 +102,7 @@ class AuthController extends BaseController
                 'email'         => $user['email'],
                 'nim'           => $user['nim'],
                 'jenis_anggota' => $user['jenis_anggota'],
-                'peran'         => $user['peran'], // Menyimpan peran dari database (misal: 'admin' atau 'anggota')
+                'peran'         => $user['peran'],
                 'logged_in'     => true,
             ]);
 
@@ -92,7 +110,6 @@ class AuthController extends BaseController
                 $userModel->update($user['id'], ['kata_sandi' => password_hash($password, PASSWORD_DEFAULT)]);
             }
 
-            // Arahkan otomatis berdasarkan peran user
             if ($user['peran'] === 'admin') {
                 return redirect()->to('/admin/dashboard');
             }
@@ -117,12 +134,28 @@ class AuthController extends BaseController
             return redirect()->to('/dashboard');
         }
 
+        $pesanSandi = 'Kata sandi minimal 6 karakter dan harus mengandung kombinasi huruf serta angka.';
+
         $rules = [
             'nama'          => 'required|min_length[3]|max_length[100]',
             'email'         => 'required|valid_email|is_unique[users.email]',
             'nim'           => 'required|is_unique[users.nim]',
             'jenis_anggota' => 'required|in_list[s1,s1_skripsi,s2,s2_tesis]',
-            'kata_sandi'    => 'required|min_length[6]',
+            'kata_sandi'    => [
+                'rules'  => 'required|min_length[6]|regex_match[/^(?=.*[A-Za-z])(?=.*\d).+$/]',
+                'errors' => [
+                    'required'    => 'Kata sandi wajib diisi.',
+                    'min_length'  => $pesanSandi,
+                    'regex_match' => $pesanSandi,
+                ],
+            ],
+            'konfirmasi_kata_sandi' => [
+                'rules'  => 'required|matches[kata_sandi]',
+                'errors' => [
+                    'required' => 'Konfirmasi kata sandi wajib diisi.',
+                    'matches'  => 'Konfirmasi kata sandi tidak cocok.',
+                ],
+            ],
         ];
 
         if (!$this->validate($rules)) {

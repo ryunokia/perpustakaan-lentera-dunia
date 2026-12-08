@@ -24,7 +24,7 @@
       <a href="<?= site_url('loans') ?>" class="<?= $seg === 'loans' ? 'on' : '' ?>">Peminjaman</a>
     </nav>
     <div class="top-cta">
-      <a class="btn ghost sm" href="<?= site_url('logout') ?>">Keluar</a>
+      <a class="btn ghost sm" href="<?= site_url('logout') ?>">Log Out</a>
     </div>
   </header>
 

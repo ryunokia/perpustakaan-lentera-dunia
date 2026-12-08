@@ -9,6 +9,7 @@ use CodeIgniter\Router\RouteCollection;
 // Auth Routes
 $routes->get('/', 'AuthController::login');
 $routes->get('login', 'AuthController::login');
+$routes->get('login/admin', 'AuthController::loginAdmin');
 $routes->post('login', 'AuthController::attemptLogin');
 $routes->get('register', 'AuthController::register');
 $routes->post('register', 'AuthController::attemptRegister');

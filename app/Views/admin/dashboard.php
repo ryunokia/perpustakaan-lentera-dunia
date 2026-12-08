@@ -31,7 +31,7 @@
         <h1>Dashboard Perpustakaan</h1>
         <div class="user-profile">
           <span>Administrator</span>
-          <a class="btn ghost sm" href="#">Keluar</a>
+          <a class="btn ghost sm" href="<?= site_url('logout') ?>">Log Out</a>
         </div>
       </header>
 

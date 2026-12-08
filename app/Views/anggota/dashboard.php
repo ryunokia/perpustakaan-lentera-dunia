@@ -60,7 +60,7 @@
         <div class="user-pill">
           <span class="role-badge">Admin</span>
           <span><?= esc($adminName) ?></span>
-          <a class="btn xs ghost" href="<?= site_url('logout') ?>">Keluar</a>
+          <a class="btn xs ghost" href="<?= site_url('logout') ?>">Log Out</a>
         </div>
       </header>
 

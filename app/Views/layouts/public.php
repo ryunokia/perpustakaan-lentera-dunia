@@ -56,7 +56,7 @@ $navItems = [
 
     <div class="top-cta">
       <?php if ($isLoggedIn): ?>
-        <a class="btn ghost sm" href="<?= site_url('logout') ?>">Keluar</a>
+        <a class="btn ghost sm" href="<?= site_url('logout') ?>">Log Out</a>
       <?php else: ?>
         <a class="btn sm" href="<?= site_url('login') ?>">Login</a>
       <?php endif; ?>
