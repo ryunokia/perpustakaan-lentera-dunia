@@ -16,30 +16,15 @@ body::before,body::after{content:"";position:fixed;border-radius:50%;z-index:0;b
 body::before{width:62vw;height:62vw;top:-32vw;right:-16vw;opacity:.55}
 body::after{width:52vw;height:52vw;bottom:-30vw;left:-12vw;opacity:.45}
 
-/* Gelembung cahaya dekoratif */
-.ld-bubbles{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.ld-bubbles span{position:absolute;bottom:-120px;border-radius:50%;background:rgba(255,255,255,.12);animation:ld-rise linear infinite}
-.ld-bubbles span:nth-child(1){left:6%;width:46px;height:46px;animation-duration:19s}
-.ld-bubbles span:nth-child(2){left:20%;width:90px;height:90px;animation-duration:27s;animation-delay:3s}
-.ld-bubbles span:nth-child(3){left:46%;width:34px;height:34px;animation-duration:17s;animation-delay:6s}
-.ld-bubbles span:nth-child(4){left:70%;width:110px;height:110px;animation-duration:30s;animation-delay:1s}
-.ld-bubbles span:nth-child(5){left:84%;width:56px;height:56px;animation-duration:22s;animation-delay:8s}
-.ld-bubbles span:nth-child(6){left:58%;width:70px;height:70px;animation-duration:25s;animation-delay:11s}
-@keyframes ld-rise{
-  0%{transform:translateY(0) scale(1);opacity:0}
-  10%{opacity:1}
-  100%{transform:translateY(-120vh) scale(1.15);opacity:0}
-}
-
 /* Kartu split-screen */
 .ld-card{
   position:relative;z-index:1;width:100%;max-width:1000px;min-height:600px;
   display:flex;background:var(--ld-green);border-radius:28px;overflow:hidden;
   box-shadow:0 30px 80px rgba(0,0,0,.35);
-  animation:ld-in .75s cubic-bezier(.2,.8,.2,1) both;
+  animation:ld-in .5s ease-out both;
 }
 .ld-card.wide{min-height:700px;max-width:1060px}
-@keyframes ld-in{from{opacity:0;transform:translateY(28px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes ld-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 
 /* Panel kiri (putih, lekukan organik) */
 .ld-left{
@@ -53,19 +38,12 @@ body::after{width:52vw;height:52vw;bottom:-30vw;left:-12vw;opacity:.45}
 .ld-illus svg{width:100%;max-width:400px;height:auto;overflow:visible}
 .ld-copy{font-size:11.5px;color:#64748b;line-height:1.5;max-width:240px}
 
-/* Animasi ilustrasi */
-.ld-float{animation:ld-float 5s ease-in-out infinite;transform-origin:center}
-.ld-sway{animation:ld-sway 6s ease-in-out infinite;transform-origin:50% 100%;transform-box:fill-box}
-.ld-glow{animation:ld-glow 3.2s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
-.ld-flame{animation:ld-flame 1.6s ease-in-out infinite;transform-origin:50% 100%;transform-box:fill-box}
-.ld-twinkle{animation:ld-twinkle 2.8s ease-in-out infinite}
-.ld-twinkle.d2{animation-delay:.9s}
-.ld-twinkle.d3{animation-delay:1.7s}
-@keyframes ld-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
-@keyframes ld-sway{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
-@keyframes ld-glow{0%,100%{opacity:.22;transform:scale(1)}50%{opacity:.42;transform:scale(1.1)}}
-@keyframes ld-flame{0%,100%{transform:scaleY(1) scaleX(1);opacity:1}35%{transform:scaleY(1.12) scaleX(.94);opacity:.9}70%{transform:scaleY(.95) scaleX(1.05);opacity:1}}
-@keyframes ld-twinkle{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:1;transform:scale(1)}}
+/* Animasi ilustrasi (versi ringan) */
+.ld-glow{opacity:.26}
+.ld-float{animation:ld-float 6s ease-in-out infinite;transform-origin:center}
+.ld-flame{animation:ld-flame 2s ease-in-out infinite;transform-origin:50% 100%;transform-box:fill-box}
+@keyframes ld-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes ld-flame{0%,100%{transform:scaleY(1);opacity:1}50%{transform:scaleY(1.08);opacity:.92}}
 
 /* Panel kanan (hijau tua) — blok login pas di tengah */
 .ld-right{
@@ -85,9 +63,7 @@ body::after{width:52vw;height:52vw;bottom:-30vw;left:-12vw;opacity:.45}
   width:100%;
   max-width:340px;
 }
-.ld-card.wide .ld-right{
-  padding-top:44px;
-}
+.ld-card.wide .ld-right{padding-top:44px}
 .ld-card.wide .ld-right h1,
 .ld-card.wide .ld-right .ld-sub,
 .ld-card.wide .ld-right .ld-alert,
@@ -106,14 +82,13 @@ body::after{width:52vw;height:52vw;bottom:-30vw;left:-12vw;opacity:.45}
   width:100%;height:46px;border:1px solid transparent;border-radius:999px;
   background:rgba(0,0,0,.28);color:#fff;padding:0 46px 0 18px;
   font:500 14px 'Plus Jakarta Sans',sans-serif;outline:0;text-align:left;
-  transition:box-shadow .25s ease,border-color .25s ease,background .25s ease;
+  transition:border-color .2s ease,background .2s ease;
 }
 .ld-input select{padding-right:18px;appearance:none;cursor:pointer}
 .ld-input select option{background:#1b3a2c;color:#fff}
 .ld-input input::placeholder{color:rgba(255,255,255,.5);text-align:left}
 .ld-input input:focus,.ld-input select:focus{
   border-color:var(--ld-gold);background:rgba(0,0,0,.38);
-  box-shadow:0 0 0 4px rgba(246,196,83,.22),0 0 22px rgba(246,196,83,.28);
 }
 .ld-field.bad .ld-input input,.ld-field.bad .ld-input select{border-color:#fca5a5}
 .ld-err{display:block;font-size:12px;color:#fecaca;margin-top:5px;padding-left:14px;text-align:left}
@@ -129,11 +104,10 @@ body::after{width:52vw;height:52vw;bottom:-30vw;left:-12vw;opacity:.45}
 .ld-btn{
   height:48px;border:0;border-radius:999px;background:var(--ld-sage);color:#12301f;
   font:700 15px 'Plus Jakarta Sans',sans-serif;cursor:pointer;margin-top:4px;
-  transition:transform .2s ease,box-shadow .2s ease,background .2s ease;
+  transition:background .2s ease;
 }
-.ld-btn:hover{transform:scale(1.03);background:#a3d6bb;box-shadow:0 10px 26px rgba(0,0,0,.28)}
-.ld-btn:active{transform:scale(.99)}
-.ld-btn[disabled]{opacity:.6;cursor:not-allowed;transform:none}
+.ld-btn:hover{background:#a3d6bb}
+.ld-btn[disabled]{opacity:.6;cursor:not-allowed}
 
 .ld-links{margin-top:18px;text-align:center;font-size:13.5px;color:#cfe3d6;display:flex;flex-direction:column;gap:8px}
 .ld-links a{color:#bfe6cf;text-decoration:underline;text-underline-offset:3px;transition:color .2s}
@@ -146,7 +120,7 @@ body::after{width:52vw;height:52vw;bottom:-30vw;left:-12vw;opacity:.45}
 
 /* Checklist kata sandi (register) */
 .ld-rules{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:12px;color:#a9c5b4;margin-top:2px}
-.ld-rules li{display:flex;align-items:center;gap:6px;transition:color .2s}
+.ld-rules li{display:flex;align-items:center;gap:6px}
 .ld-rules li::before{content:"○";font-size:12px}
 .ld-rules li.ok{color:#bbf7d0}
 .ld-rules li.ok::before{content:"✓";font-weight:700}
