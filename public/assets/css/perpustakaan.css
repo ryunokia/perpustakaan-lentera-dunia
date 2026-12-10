@@ -346,3 +346,13 @@ footer.site-footer{
   .f{min-width:100%}
 }
 
+/* Form di dalam card & textarea */
+.card form .f{margin-bottom:14px}
+.f textarea{min-height:96px;border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 12px;font:500 14px 'Plus Jakarta Sans',sans-serif;color:var(--text);background:#fff;resize:vertical}
+.f textarea:focus{outline:2px solid var(--primary);outline-offset:1px}
+
+/* Pagination */
+.pagination{display:flex;gap:6px;list-style:none;padding:0;margin-top:16px;flex-wrap:wrap}
+.pagination li a{display:block;padding:6px 12px;border:1px solid var(--border);border-radius:var(--r-sm);background:#fff;font-size:13px;font-weight:600;color:var(--muted)}
+.pagination li a:hover{background:var(--soft);color:var(--primary)}
+.pagination li.active a{background:var(--primary);border-color:var(--primary);color:#fff}

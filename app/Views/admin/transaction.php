@@ -65,6 +65,14 @@
                       Tolak
                     </button>
                   </form>
+                  <form action="<?= site_url('admin/transactions/cancel/' . $row['id']) ?>" method="post"
+                        style="display: inline-block; margin-left: 10px;"
+                        onsubmit="return confirm('Hapus pengajuan ini?')">
+                    <?= csrf_field() ?>
+                    <button type="submit" style="background: none; border: none; color: #64748b; cursor: pointer; font-weight: 600; padding: 0;">
+                      Hapus
+                    </button>
+                  </form>
                 <?php elseif ($row['status'] === 'dipinjam'): ?>
                   <form action="<?= site_url('admin/transactions/return/' . $row['id']) ?>" method="post" style="display:inline;">
                     <?= csrf_field() ?>

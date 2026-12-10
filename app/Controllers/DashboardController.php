@@ -12,6 +12,10 @@ class DashboardController extends BaseController
 {
     public function index()
     {
+        if (session()->get('peran') === 'admin') {
+            return redirect()->to('/admin/dashboard');
+        }
+
         $bookModel     = new BookModel();
         $categoryModel = new CategoryModel();
         $loanModel     = new LoanModel();
@@ -89,7 +93,7 @@ class DashboardController extends BaseController
             $aturan = $configPerpus->aturanKeanggotaan[$jenisAnggota]
                 ?? $configPerpus->aturanKeanggotaan['s1'];
 
-            return view('dashboard/index', [
+            return view('anggota/dashboard', [
                 'title'                 => 'Area Anggota',
                 'member'                => $member,
                 'active_loans'          => $activeLoans,
@@ -104,16 +108,5 @@ class DashboardController extends BaseController
                 'tarif_denda_per_hari'  => $configPerpus->tarifDendaPerHari,
             ]);
         }
-
-        $data = [
-            'title'          => 'Dashboard Perpustakaan',
-            'total_books'    => $bookModel->countAll(),
-            'total_category' => $categoryModel->countAll(),
-            'total_users'    => $userModel->where('peran', 'anggota')->countAllResults(),
-            'active_loans'   => $loanModel->where('status', 'dipinjam')->countAllResults(),
-            'unpaid_fines'   => $fineModel->where('status_bayar', 'belum')->countAllResults(),
-        ];
-
-        return view('dashboard/index', $data);
     }
 }

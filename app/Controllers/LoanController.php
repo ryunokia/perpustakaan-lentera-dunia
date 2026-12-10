@@ -61,6 +61,18 @@ class LoanController extends BaseController
             return redirect()->back()->with('error', 'Peminjaman ditolak: stok buku sedang habis.');
         }
 
+        // Cegah pengajuan ganda untuk buku yang sama
+        $sudahAda = $this->loanModel
+            ->where('pengguna_id', $penggunaId)
+            ->where('buku_id', $bukuId)
+            ->whereIn('status', ['menunggu', 'dipinjam'])
+            ->countAllResults();
+
+        if ($sudahAda > 0) {
+            return redirect()->back()->with('error', 'Anda sudah mengajukan atau sedang meminjam buku ini.');
+        }
+        
+
         // 2. Validasi anggota tidak memiliki pinjaman terlambat (UC-03)
         $punyaTerlambat = $this->loanModel
             ->where('pengguna_id', $penggunaId)
@@ -100,6 +112,26 @@ class LoanController extends BaseController
         }
 
         return redirect()->to('/loans')->with('success', 'Pengajuan peminjaman berhasil dikirim dan menunggu persetujuan Admin.');
+    }
+
+    // Membatalkan / menghapus pengajuan yang masih "menunggu"
+    public function cancel(int $id)
+    {
+        $isAdmin = session()->get('peran') === 'admin';
+        $loan    = $this->loanModel->find($id);
+
+        if (!$loan || $loan['status'] !== 'menunggu') {
+            return redirect()->back()->with('error', 'Hanya pengajuan berstatus menunggu yang dapat dibatalkan.');
+        }
+
+        if (!$isAdmin && (int) $loan['pengguna_id'] !== (int) session()->get('user_id')) {
+            return redirect()->to('/loans')->with('error', 'Anda tidak dapat membatalkan pengajuan anggota lain.');
+        }
+
+        $this->loanModel->delete($id);
+
+        return redirect()->to($isAdmin ? '/admin/transactions' : '/loans')
+            ->with('success', 'Pengajuan peminjaman berhasil dibatalkan.');
     }
 
     // UC-03b & UC-03d: Admin Menyetujui Peminjaman -> Stok Berkurang Otomatis

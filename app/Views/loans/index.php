@@ -55,6 +55,12 @@
                         <?= csrf_field() ?>
                         <button class="btn xs ghost" type="submit">Perpanjang</button>
                       </form>
+                    <?php elseif ($loan['status'] === 'menunggu'): ?>
+                      <form method="post" action="<?= site_url('loans/cancel/' . $loan['id']) ?>"
+                            onsubmit="return confirm('Batalkan pengajuan ini?')">
+                        <?= csrf_field() ?>
+                        <button class="btn xs ghost" type="submit">Batalkan</button>
+                      </form>
                     <?php else: ?>
                       <span class="small muted">-</span>
                     <?php endif; ?>

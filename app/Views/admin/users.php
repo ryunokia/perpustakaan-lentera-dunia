@@ -1,6 +1,18 @@
 <?= $this->extend('layouts/admin') ?>
 
 <?= $this->section('content') ?>
+<?php
+  $jenisLabelMap = [
+      's1'         => 'S1',
+      's1_skripsi' => 'S1 Skripsi',
+      's2'         => 'S2',
+      's2_tesis'   => 'S2 Tesis',
+  ];
+
+  $currentPage = isset($pager) ? (int) $pager->getCurrentPage() : 1;
+  $perPage     = isset($pager) ? (int) $pager->getPerPage() : 10;
+  $no          = (($currentPage - 1) * $perPage) + 1;
+?>
 <div class="card" style="background: #ffffff; padding: 24px; border-radius: 8px; border: 1px solid var(--border);">
   <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
     <div>
@@ -36,16 +48,27 @@
       </thead>
       <tbody>
         <?php if (!empty($users)): ?>
-          <?php $no = 1; foreach ($users as $row): ?>
+          <?php foreach ($users as $row): ?>
+            <?php
+              $isAdmin  = strtolower((string) ($row['peran'] ?? '')) === 'admin';
+              $jenisRaw = strtolower((string) ($row['jenis_anggota'] ?? ''));
+              $jenisTxt = $jenisLabelMap[$jenisRaw] ?? ($jenisRaw !== '' ? strtoupper(str_replace('_', ' ', $jenisRaw)) : '-');
+            ?>
             <tr style="border-bottom: 1px solid var(--border);">
               <td style="padding: 12px 10px;"><?= $no++ ?></td>
               <td style="padding: 12px 10px; font-weight: 600;"><?= esc($row['nama']) ?></td>
               <td style="padding: 12px 10px;"><?= esc($row['email']) ?></td>
-              <td style="padding: 12px 10px;"><?= esc($row['nim']) ?></td>
-              <td style="padding: 12px 10px;"><?= esc($row['jenis_anggota']) ?></td>
+              <td style="padding: 12px 10px;"><?= esc($row['nim'] ?: '-') ?></td>
               <td style="padding: 12px 10px;">
-                <span style="background: <?= $row['peran'] == 'admin' ? '#d1fae5' : '#fef3c7' ?>; color: <?= $row['peran'] == 'admin' ? '#065f46' : '#d97706' ?>; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 600;">
-                  <?= ucfirst(esc($row['peran'])) ?>
+                <?php if ($isAdmin): ?>
+                  <span style="color: #94a3b8;">-</span>
+                <?php else: ?>
+                  <?= esc($jenisTxt) ?>
+                <?php endif; ?>
+              </td>
+              <td style="padding: 12px 10px;">
+                <span style="background: <?= $isAdmin ? '#d1fae5' : '#fef3c7' ?>; color: <?= $isAdmin ? '#065f46' : '#d97706' ?>; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 600;">
+                  <?= $isAdmin ? 'Admin' : 'Anggota' ?>
                 </span>
               </td>
               <td style="padding: 12px 10px; text-align: center;">
@@ -65,5 +88,11 @@
       </tbody>
     </table>
   </div>
+
+  <?php if (isset($pager) && $pager->getPageCount() > 1): ?>
+    <div style="margin-top: 16px;">
+      <?= $pager->links() ?>
+    </div>
+  <?php endif; ?>
 </div>
 <?= $this->endSection() ?>

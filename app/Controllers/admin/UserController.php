@@ -19,7 +19,8 @@ class UserController extends BaseController
     {
         return view('admin/users', [
             'title' => 'Kelola Pengguna & Hak Akses',
-            'users' => $this->userModel->orderBy('id', 'DESC')->findAll(),
+            'users' => $this->userModel->orderBy('id', 'DESC')->paginate(10),
+            'pager' => $this->userModel->pager,
         ]);
     }
 

@@ -65,18 +65,6 @@ class AuthController extends BaseController
                 ->with('error', 'Terlalu banyak percobaan login. Silakan coba lagi dalam 1 menit.');
         }
 
-        // Pengecekan login hardcode admin
-        if ($loginId === 'admin' && $password === 'admin01') {
-            session()->regenerate(true);
-            session()->set([
-                'logged_in' => true,
-                'peran'     => 'admin',
-                'nama'      => 'Administrator Perpustakaan',
-                'message'   => 'Anda masuk sebagai admin'
-            ]);
-            return redirect()->to('/admin/dashboard');
-        }
-
         $userModel = new UserModel();
         $user = $userModel->groupStart()
                             ->where('email', $loginId)

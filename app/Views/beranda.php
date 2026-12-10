@@ -1,50 +1,18 @@
 <?= $this->extend('layouts/public') ?>
 
 <?= $this->section('content') ?>
+
 <?php
-  $stats      = $stats ?? [];
-  $categories = $categories ?? $kategori ?? [];
-  $latest     = $latest ?? $buku_terbaru ?? [];
+  $stats          = $stats ?? [];
+  $categories     = $categories ?? [];
+  $latestDisplay  = $latest ?? [];
 
-  $hasRealStats   = !empty($stats['buku']) || !empty($total_buku)
-                 || !empty($stats['referensi']) || !empty($total_referensi)
-                 || !empty($stats['tugas_akhir']) || !empty($total_tugas_akhir)
-                 || !empty($stats['anggota']) || !empty($total_anggota);
-
-  $totalBuku      = $hasRealStats ? ($stats['buku'] ?? $total_buku ?? 0) : 124;
-  $totalReferensi = $hasRealStats ? ($stats['referensi'] ?? $total_referensi ?? 0) : 38;
-  $totalTa        = $hasRealStats ? ($stats['tugas_akhir'] ?? $total_tugas_akhir ?? 0) : 52;
-  $totalAnggota   = $hasRealStats ? ($stats['anggota'] ?? $total_anggota ?? 0) : 310;
-
-  $dummyLatest = [
-      [
-          'kode'      => 'IF-201',
-          'judul'     => 'Struktur Data & Algoritma',
-          'pengarang' => 'Rinaldi Munir',
-          'tahun'     => 2023,
-          'kategori'  => 'Referensi',
-          'stok'      => 4,
-      ],
-      [
-          'kode'      => 'IF-304',
-          'judul'     => 'Basis Data Lanjut & Optimasi Query',
-          'pengarang' => 'Budi Raharjo',
-          'tahun'     => 2024,
-          'kategori'  => 'Buku Umum',
-          'stok'      => 3,
-      ],
-      [
-          'kode'      => 'TA-412',
-          'judul'     => 'Rekayasa Perangkat Lunak Terstruktur',
-          'pengarang' => 'Rosa A. S.',
-          'tahun'     => 2024,
-          'kategori'  => 'Tugas Akhir',
-          'stok'      => 2,
-      ],
-  ];
-
-  $latestDisplay = !empty($latest) ? array_slice($latest, 0, 3) : $dummyLatest;
+  $totalBuku      = (int) ($stats['buku'] ?? 0);
+  $totalReferensi = (int) ($stats['referensi'] ?? 0);
+  $totalTa        = (int) ($stats['tugas_akhir'] ?? 0);
+  $totalAnggota   = (int) ($stats['anggota'] ?? 0);
 ?>
+
 <main>
   <section class="view on" id="v-beranda">
     <!-- Hero Section -->
@@ -56,21 +24,11 @@
       <!-- Form Pencarian ke OPAC -->
       <form class="search" id="berandaSearchForm" method="get" action="<?= site_url('books') ?>">
         <input type="text" id="berandaQ" name="q" placeholder="Cari judul buku, pengarang, atau kode koleksi (mis. BK001)..." aria-label="Kata kunci pencarian">
-        <select id="berandaCat" name="kategori" aria-label="Pilih kategori">
+        <select id="berandaCat" name="kategori_id" aria-label="Pilih kategori">
           <option value="">Semua kategori</option>
-          <?php if (!empty($categories)): ?>
-            <?php foreach ($categories as $c): ?>
-              <?php
-                $catVal  = is_array($c) ? ($c['id'] ?? $c['nama'] ?? '') : $c;
-                $catName = is_array($c) ? ($c['nama'] ?? $catVal) : $c;
-              ?>
-              <option value="<?= esc($catVal) ?>"><?= esc($catName) ?></option>
-            <?php endforeach; ?>
-          <?php else: ?>
-            <option value="Buku Umum">Buku Umum</option>
-            <option value="Referensi">Referensi</option>
-            <option value="Tugas Akhir">Tugas Akhir</option>
-          <?php endif; ?>
+          <?php foreach ($categories as $c): ?>
+            <option value="<?= esc($c['id']) ?>"><?= esc($c['nama']) ?></option>
+          <?php endforeach; ?>
         </select>
         <button class="btn" type="submit">Cari Koleksi</button>
       </form>
@@ -154,6 +112,9 @@
         </div>
 
         <div class="grid3">
+          <?php if (empty($latestDisplay)): ?>
+            <p class="small muted">Belum ada koleksi. Admin dapat menambahkan buku lewat Panel Admin.</p>
+          <?php endif; ?>
           <?php foreach ($latestDisplay as $b): ?>
             <?php
               $kode      = $b['kode'] ?? '-';
@@ -204,7 +165,7 @@
     var catVal = this.value;
 
     if (qVal) params.set('q', qVal);
-    if (catVal) params.set('kategori', catVal);
+    if (catVal) params.set('kategori_id', catVal);
 
     var targetUrl = "<?= site_url('books') ?>";
     var queryStr = params.toString();

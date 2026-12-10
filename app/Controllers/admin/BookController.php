@@ -5,7 +5,6 @@ namespace App\Controllers\Admin;
 use App\Controllers\BaseController;
 use App\Models\BookModel;
 use App\Models\CategoryModel;
-use App\Models\LoanModel;
 
 class BookController extends BaseController
 {
@@ -14,129 +13,130 @@ class BookController extends BaseController
 
     public function __construct()
     {
-        $this->bookModel = new BookModel();
+        $this->bookModel     = new BookModel();
         $this->categoryModel = new CategoryModel();
     }
 
+    // Daftar & Pencarian Buku (Panel Admin)
     public function index()
     {
-        $keyword = trim((string) $this->request->getGet('q'));
-        $kategoriId = $this->request->getGet('kategori_id');
+        $keyword     = trim((string) $this->request->getGet('q'));
+        $kategoriRaw = $this->request->getGet('kategori_id');
+        $kategoriId  = ($kategoriRaw !== null && $kategoriRaw !== '') ? (int) $kategoriRaw : null;
 
         return view('admin/books', [
-            'title' => 'Kelola Data Buku',
-            'books' => $this->bookModel->searchCatalog(
-                $keyword ?: null,
-                $kategoriId !== null && $kategoriId !== '' ? (int) $kategoriId : null
+            'title'      => 'Kelola Data Buku',
+            'books'      => $this->bookModel->searchCatalog(
+                $keyword !== '' ? $keyword : null,
+                $kategoriId,
+                10
             ),
+            'pager'      => $this->bookModel->pager,
             'categories' => $this->categoryModel->orderBy('nama')->findAll(),
-            'keyword' => $keyword,
+            'keyword'    => $keyword,
             'kategoriId' => $kategoriId,
         ]);
     }
 
+    // Form Tambah Buku
     public function create()
     {
         return view('admin/book_form', [
-            'title' => 'Tambah Buku',
+            'title'      => 'Tambah Buku',
+            'book'       => null,
             'categories' => $this->categoryModel->orderBy('nama')->findAll(),
         ]);
     }
 
+    // Simpan Buku Baru
     public function store()
     {
         $rules = [
-            'kategori_id' => 'required|integer|is_not_unique[categories.id]',
-            'kode'        => 'required|max_length[30]|is_unique[books.kode]',
-            'judul'       => 'required|max_length[200]',
-            'pengarang'   => 'required|max_length[100]',
-            'penerbit'    => 'permit_empty|max_length[100]',
-            'tahun'       => 'permit_empty|exact_length[4]|numeric',
-            'stok'        => 'required|integer|greater_than_equal_to[0]',
+            'kode'         => 'required|max_length[30]|is_unique[books.kode]',
+            'judul'        => 'required|max_length[200]',
+            'pengarang'    => 'required|max_length[150]',
+            'kategori_id'  => 'required|integer',
+            'tahun_terbit' => 'permit_empty|integer|greater_than_equal_to[1900]|less_than_equal_to[2100]',
+            'stok'         => 'required|integer|greater_than_equal_to[0]',
         ];
 
         if (!$this->validate($rules)) {
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
         }
 
-        if (!$this->bookModel->save($this->bookData())) {
-            log_message('error', 'Gagal menambahkan buku: ' . json_encode($this->bookModel->errors()));
-            return redirect()->back()->withInput()->with('error', 'Data buku gagal disimpan.');
-        }
+        $this->bookModel->insert([
+            'kode'         => trim((string) $this->request->getPost('kode')),
+            'judul'        => trim((string) $this->request->getPost('judul')),
+            'pengarang'    => trim((string) $this->request->getPost('pengarang')),
+            'kategori_id'  => (int) $this->request->getPost('kategori_id'),
+            'tahun_terbit' => $this->request->getPost('tahun_terbit') ?: null,
+            'stok'         => (int) $this->request->getPost('stok'),
+        ]);
 
-        return redirect()->to('/admin/books')->with('success', 'Buku berhasil ditambahkan.');
+        return redirect()->to('/admin/books')->with('success', 'Data buku berhasil ditambahkan.');
     }
 
+    // Form Edit Buku
     public function edit(int $id)
     {
         $book = $this->bookModel->find($id);
+
         if (!$book) {
-            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('Buku tidak ditemukan.');
+            return redirect()->to('/admin/books')->with('error', 'Data buku tidak ditemukan.');
         }
 
         return view('admin/book_form', [
-            'title' => 'Edit Buku',
-            'book' => $book,
+            'title'      => 'Edit Buku',
+            'book'       => $book,
             'categories' => $this->categoryModel->orderBy('nama')->findAll(),
         ]);
     }
 
+    // Simpan Perubahan Buku
     public function update(int $id)
     {
-        if (!$this->bookModel->find($id)) {
-            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('Buku tidak ditemukan.');
+        $book = $this->bookModel->find($id);
+
+        if (!$book) {
+            return redirect()->to('/admin/books')->with('error', 'Data buku tidak ditemukan.');
         }
 
         $rules = [
-            'kategori_id' => 'required|integer|is_not_unique[categories.id]',
-            'kode'        => "required|max_length[30]|is_unique[books.kode,id,{$id}]",
-            'judul'       => 'required|max_length[200]',
-            'pengarang'   => 'required|max_length[100]',
-            'penerbit'    => 'permit_empty|max_length[100]',
-            'tahun'       => 'permit_empty|exact_length[4]|numeric',
-            'stok'        => 'required|integer|greater_than_equal_to[0]',
+            'kode'         => "required|max_length[30]|is_unique[books.kode,id,{$id}]",
+            'judul'        => 'required|max_length[200]',
+            'pengarang'    => 'required|max_length[150]',
+            'kategori_id'  => 'required|integer',
+            'tahun_terbit' => 'permit_empty|integer|greater_than_equal_to[1900]|less_than_equal_to[2100]',
+            'stok'         => 'required|integer|greater_than_equal_to[0]',
         ];
 
         if (!$this->validate($rules)) {
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
         }
 
-        if (!$this->bookModel->update($id, $this->bookData())) {
-            log_message('error', 'Gagal memperbarui buku ' . $id . ': ' . json_encode($this->bookModel->errors()));
-            return redirect()->back()->withInput()->with('error', 'Perubahan buku gagal disimpan.');
-        }
+        $this->bookModel->update($id, [
+            'kode'         => trim((string) $this->request->getPost('kode')),
+            'judul'        => trim((string) $this->request->getPost('judul')),
+            'pengarang'    => trim((string) $this->request->getPost('pengarang')),
+            'kategori_id'  => (int) $this->request->getPost('kategori_id'),
+            'tahun_terbit' => $this->request->getPost('tahun_terbit') ?: null,
+            'stok'         => (int) $this->request->getPost('stok'),
+        ]);
 
-        return redirect()->to('/admin/books')->with('success', 'Buku berhasil diperbarui.');
+        return redirect()->to('/admin/books')->with('success', 'Data buku berhasil diperbarui.');
     }
 
+    // Hapus Buku
     public function delete(int $id)
     {
-        if (!$this->bookModel->find($id)) {
-            return redirect()->to('/admin/books')->with('error', 'Buku tidak ditemukan.');
+        $book = $this->bookModel->find($id);
+
+        if (!$book) {
+            return redirect()->to('/admin/books')->with('error', 'Data buku tidak ditemukan.');
         }
 
-        if ((new LoanModel())->where('buku_id', $id)->countAllResults() > 0) {
-            return redirect()->to('/admin/books')->with('error', 'Buku tidak dapat dihapus karena memiliki riwayat peminjaman.');
-        }
+        $this->bookModel->delete($id);
 
-        if (!$this->bookModel->delete($id)) {
-            log_message('error', 'Gagal menghapus buku ' . $id . ': ' . json_encode($this->bookModel->errors()));
-            return redirect()->to('/admin/books')->with('error', 'Buku gagal dihapus.');
-        }
-
-        return redirect()->to('/admin/books')->with('success', 'Buku berhasil dihapus.');
-    }
-
-    private function bookData(): array
-    {
-        return [
-            'kategori_id' => (int) $this->request->getPost('kategori_id'),
-            'kode'        => trim((string) $this->request->getPost('kode')),
-            'judul'       => trim((string) $this->request->getPost('judul')),
-            'pengarang'   => trim((string) $this->request->getPost('pengarang')),
-            'penerbit'    => trim((string) $this->request->getPost('penerbit')) ?: null,
-            'tahun'       => trim((string) $this->request->getPost('tahun')) ?: null,
-            'stok'        => (int) $this->request->getPost('stok'),
-        ];
+        return redirect()->to('/admin/books')->with('success', 'Data buku berhasil dihapus.');
     }
 }
