@@ -15,7 +15,7 @@ class BookModel extends Model
     protected $updatedField     = 'diperbarui_pada';
 
     // Pencarian Katalog OPAC berdasarkan judul, pengarang, kode, atau kategori (UC-02v)
-   public function searchCatalog(?string $keyword = null, ?int $kategoriId = null, ?int $perPage = null): array
+   public function searchCatalog(?string $keyword = null, ?int $kategoriId = null, ?int $perPage = null, ?string $status = null): array
     {
         $builder = $this->select('books.*, categories.nama AS nama_kategori')
                         ->join('categories', 'categories.id = books.kategori_id', 'left');
@@ -30,6 +30,13 @@ class BookModel extends Model
                     ->orLike('books.pengarang', $keyword)
                     ->orLike('books.kode', $keyword)
                     ->groupEnd();
+        }
+
+        // Filter status berdasarkan stok
+        if ($status === 'tersedia') {
+            $builder->where('books.stok >', 0);
+        } elseif ($status === 'dipinjam') {
+            $builder->where('books.stok', 0);
         }
 
         $builder->orderBy('books.id', 'DESC');

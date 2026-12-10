@@ -148,6 +148,9 @@
                 <?php endforeach; ?>
               </tbody>
             </table>
+            <?php if (!empty($pager) && !$isSampleCatalog): ?>
+              <div style="padding: 0 16px 16px;"><?= $pager->links() ?></div>
+            <?php endif; ?>
           </div>
 
           <div class="empty" id="empty" style="<?= count($books) === 0 ? 'display:block' : 'display:none' ?>">

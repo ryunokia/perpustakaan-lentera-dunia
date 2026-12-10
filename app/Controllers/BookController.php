@@ -12,27 +12,29 @@ class BookController extends BaseController
 
     public function __construct()
     {
-        $this->bookModel     = new BookModel();$this->categoryModel = new CategoryModel();
+        $this->bookModel     = new BookModel();
+        $this->categoryModel = new CategoryModel();
     }
 
     // Katalog OPAC (Anggota & Publik)
     public function index()
     {
-        $keyword          = trim((string)$this->request->getGet('q'));
-        $kategoriRaw      =$this->request->getGet('kategori_id');
-        $kategoriId       = ($kategoriRaw !== null && $kategoriRaw !== '') ? (int)$kategoriRaw : null;
-        $status           = (string)$this->request->getGet('status');
-        $hasDatabaseBooks =$this->bookModel->countAll() > 0;
+        $keyword     = trim((string) $this->request->getGet('q'));
+        $kategoriRaw = $this->request->getGet('kategori_id');
+        $kategoriId  = ($kategoriRaw !== null && $kategoriRaw !== '') ? (int) $kategoriRaw : null;
+        $status      = (string) $this->request->getGet('status');
 
-        $books = $this->bookModel->searchCatalog($keyword !== '' ? $keyword : null,$kategoriId,
-            10
+        // Hanya terima nilai status yang valid
+        $statusFilter = in_array($status, ['tersedia', 'dipinjam'], true) ? $status : null;
+
+        $hasDatabaseBooks = $this->bookModel->countAll() > 0;
+
+        $books = $this->bookModel->searchCatalog(
+            $keyword !== '' ? $keyword : null,
+            $kategoriId,
+            10,
+            $statusFilter
         );
-
-        if (in_array($status, ['tersedia', 'dipinjam'], true)) {
-            $books = array_values(array_filter($books, static function (array $book) use ($status): bool {
-                return ($status === 'tersedia') === ((int) ($book['stok'] ?? 0) > 0);
-            }));
-        }
 
         return view('books/index', [
             'title'           => 'e-Resources: OPAC',
@@ -41,7 +43,7 @@ class BookController extends BaseController
             'categories'      => $this->categoryModel->orderBy('nama')->findAll(),
             'keyword'         => $keyword,
             'kategoriId'      => $kategoriId,
-            'selectedStat'    => $status,
+            'selectedStat'    => $statusFilter ?? '',
             'isSampleCatalog' => !$hasDatabaseBooks,
         ]);
     }
