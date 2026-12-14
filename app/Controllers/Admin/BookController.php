@@ -52,26 +52,20 @@ class BookController extends BaseController
     public function store()
     {
         $rules = [
-            'kode'         => 'required|max_length[30]|is_unique[books.kode]',
-            'judul'        => 'required|max_length[200]',
-            'pengarang'    => 'required|max_length[150]',
-            'kategori_id'  => 'required|integer',
-            'tahun_terbit' => 'permit_empty|integer|greater_than_equal_to[1900]|less_than_equal_to[2100]',
-            'stok'         => 'required|integer|greater_than_equal_to[0]',
+            'kode'        => 'required|max_length[30]|is_unique[books.kode]',
+            'judul'       => 'required|max_length[200]',
+            'pengarang'   => 'required|max_length[100]',
+            'penerbit'    => 'permit_empty|max_length[100]',
+            'kategori_id' => 'required|integer',
+            'tahun'       => 'permit_empty|exact_length[4]|integer|greater_than_equal_to[1900]|less_than_equal_to[2100]',
+            'stok'        => 'required|integer|greater_than_equal_to[0]',
         ];
 
         if (!$this->validate($rules)) {
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
         }
 
-        $this->bookModel->insert([
-            'kode'         => trim((string) $this->request->getPost('kode')),
-            'judul'        => trim((string) $this->request->getPost('judul')),
-            'pengarang'    => trim((string) $this->request->getPost('pengarang')),
-            'kategori_id'  => (int) $this->request->getPost('kategori_id'),
-            'tahun_terbit' => $this->request->getPost('tahun_terbit') ?: null,
-            'stok'         => (int) $this->request->getPost('stok'),
-        ]);
+        $this->bookModel->insert($this->bookData());
 
         return redirect()->to('/admin/books')->with('success', 'Data buku berhasil ditambahkan.');
     }
@@ -102,26 +96,20 @@ class BookController extends BaseController
         }
 
         $rules = [
-            'kode'         => "required|max_length[30]|is_unique[books.kode,id,{$id}]",
-            'judul'        => 'required|max_length[200]',
-            'pengarang'    => 'required|max_length[150]',
-            'kategori_id'  => 'required|integer',
-            'tahun_terbit' => 'permit_empty|integer|greater_than_equal_to[1900]|less_than_equal_to[2100]',
-            'stok'         => 'required|integer|greater_than_equal_to[0]',
+            'kode'        => "required|max_length[30]|is_unique[books.kode,id,{$id}]",
+            'judul'       => 'required|max_length[200]',
+            'pengarang'   => 'required|max_length[100]',
+            'penerbit'    => 'permit_empty|max_length[100]',
+            'kategori_id' => 'required|integer',
+            'tahun'       => 'permit_empty|exact_length[4]|integer|greater_than_equal_to[1900]|less_than_equal_to[2100]',
+            'stok'        => 'required|integer|greater_than_equal_to[0]',
         ];
 
         if (!$this->validate($rules)) {
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
         }
 
-        $this->bookModel->update($id, [
-            'kode'         => trim((string) $this->request->getPost('kode')),
-            'judul'        => trim((string) $this->request->getPost('judul')),
-            'pengarang'    => trim((string) $this->request->getPost('pengarang')),
-            'kategori_id'  => (int) $this->request->getPost('kategori_id'),
-            'tahun_terbit' => $this->request->getPost('tahun_terbit') ?: null,
-            'stok'         => (int) $this->request->getPost('stok'),
-        ]);
+        $this->bookModel->update($id, $this->bookData());
 
         return redirect()->to('/admin/books')->with('success', 'Data buku berhasil diperbarui.');
     }
@@ -138,5 +126,22 @@ class BookController extends BaseController
         $this->bookModel->delete($id);
 
         return redirect()->to('/admin/books')->with('success', 'Data buku berhasil dihapus.');
+    }
+
+    // Data buku dari form (nama field sesuai kolom database)
+    private function bookData(): array
+    {
+        $tahun    = trim((string) $this->request->getPost('tahun'));
+        $penerbit = trim((string) $this->request->getPost('penerbit'));
+
+        return [
+            'kode'        => trim((string) $this->request->getPost('kode')),
+            'judul'       => trim((string) $this->request->getPost('judul')),
+            'pengarang'   => trim((string) $this->request->getPost('pengarang')),
+            'penerbit'    => $penerbit !== '' ? $penerbit : null,
+            'kategori_id' => (int) $this->request->getPost('kategori_id'),
+            'tahun'       => $tahun !== '' ? $tahun : null,
+            'stok'        => (int) $this->request->getPost('stok'),
+        ];
     }
 }

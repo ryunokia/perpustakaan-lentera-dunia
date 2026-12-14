@@ -45,6 +45,7 @@
           <th>Judul</th>
           <th>Pengarang</th>
           <th>Kategori</th>
+          <th>Tahun</th>
           <th>Stok</th>
           <th>Aksi</th>
         </tr>
@@ -57,6 +58,7 @@
               <td><?= esc($book['judul']) ?></td>
               <td><?= esc($book['pengarang']) ?></td>
               <td><?= esc($book['nama_kategori'] ?? '-') ?></td>
+              <td class="num"><?= esc(!empty($book['tahun']) ? $book['tahun'] : '-') ?></td>
               <td class="num"><?= (int) $book['stok'] ?></td>
               <td style="white-space: nowrap;">
                 <a href="<?= site_url('admin/books/edit/' . $book['id']) ?>" style="color: #2563eb; text-decoration: none; margin-right: 10px; font-weight: 600;">Edit</a>
@@ -68,7 +70,7 @@
             </tr>
           <?php endforeach; ?>
         <?php else: ?>
-          <tr><td colspan="6" class="empty-row">Belum ada data buku.</td></tr>
+          <tr><td colspan="7" class="empty-row">Belum ada data buku.</td></tr>
         <?php endif; ?>
       </tbody>
     </table>
