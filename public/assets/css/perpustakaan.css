@@ -356,3 +356,208 @@ footer.site-footer{
 .pagination li a{display:block;padding:6px 12px;border:1px solid var(--border);border-radius:var(--r-sm);background:#fff;font-size:13px;font-weight:600;color:var(--muted)}
 .pagination li a:hover{background:var(--soft);color:var(--primary)}
 .pagination li.active a{background:var(--primary);border-color:var(--primary);color:#fff}
+
+/* ==========================================================
+   MOTION LAYER
+   Token: 100/150/200/300ms · ease-out masuk · ease-in keluar
+   Hanya transform + opacity
+   ========================================================== */
+:root{
+  --motion-100:100ms;
+  --motion-150:150ms;
+  --motion-200:200ms;
+  --motion-300:300ms;
+  --ease-out:cubic-bezier(0.16,1,0.3,1);
+  --ease-in:cubic-bezier(0.7,0,0.84,0);
+}
+
+@keyframes mo-rise{
+  from{opacity:0;transform:translate3d(0,8px,0)}
+  to{opacity:1;transform:none}
+}
+@keyframes mo-row{
+  from{opacity:0;transform:translate3d(0,6px,0)}
+  to{opacity:1;transform:none}
+}
+
+/* ---------- 1. Entrance & header ---------- */
+
+/* Judul per kata (dipecah oleh JS, aman tanpa JS) */
+.mo-word{
+  display:inline-block;
+  animation:mo-rise var(--motion-300) var(--ease-out) backwards;
+  animation-delay:calc(var(--i,0) * 30ms);
+}
+
+/* Elemen hero lain (tag, paragraf, form pencarian) */
+.hero > :not(h1){
+  animation:mo-rise var(--motion-300) var(--ease-out) backwards;
+  animation-delay:120ms;
+}
+.hero > .tag{animation-delay:0ms}
+.hero > form{animation-delay:180ms}
+
+/* Blok konten: slide-up bergiliran, maksimal 5 blok */
+.body > *,
+.content-int > *{
+  animation:mo-rise var(--motion-300) var(--ease-out) backwards;
+}
+.body > :nth-child(2),.content-int > :nth-child(2){animation-delay:40ms}
+.body > :nth-child(3),.content-int > :nth-child(3){animation-delay:80ms}
+.body > :nth-child(4),.content-int > :nth-child(4){animation-delay:120ms}
+.body > :nth-child(n+5),.content-int > :nth-child(n+5){animation-delay:160ms}
+
+/* Spotlight kursor: digerakkan transform, bukan repaint gradient */
+@media (hover:hover) and (pointer:fine){
+  :is(.card.svc,.card.stat,.card.book,.card.step){
+    position:relative;
+    overflow:hidden;
+  }
+  :is(.card.svc,.card.stat,.card.book,.card.step)::after{
+    content:"";
+    position:absolute;
+    top:0;left:0;
+    width:260px;height:260px;
+    margin:-130px 0 0 -130px;
+    border-radius:50%;
+    background:radial-gradient(closest-side,rgba(30,86,49,.10),transparent);
+    transform:translate3d(var(--mx,-999px),var(--my,-999px),0);
+    opacity:0;
+    pointer-events:none;
+    will-change:transform,opacity;
+    transition:opacity var(--motion-200) var(--ease-out);
+  }
+  :is(.card.svc,.card.stat,.card.book,.card.step):hover::after{opacity:1}
+}
+
+/* ---------- 2. Tabel & daftar ---------- */
+tbody tr{
+  animation:mo-row var(--motion-200) var(--ease-out) backwards;
+  transition:background var(--ease),transform var(--motion-150) var(--ease-out);
+}
+tbody tr:nth-child(2){animation-delay:30ms}
+tbody tr:nth-child(3){animation-delay:60ms}
+tbody tr:nth-child(4){animation-delay:90ms}
+tbody tr:nth-child(5){animation-delay:120ms}
+tbody tr:nth-child(6){animation-delay:150ms}
+tbody tr:nth-child(7){animation-delay:180ms}
+tbody tr:nth-child(8){animation-delay:210ms}
+tbody tr:nth-child(n+9){animation-delay:240ms}
+
+@media (hover:hover){
+  tbody tr:hover{transform:translate3d(0,-1px,0)}
+}
+
+/* Dipakai JS untuk memutar ulang cascade (filter/tab) */
+tbody.is-replaying tr{animation:none}
+
+/* ---------- 3. Tombol & badge ---------- */
+.btn{
+  position:relative;
+  overflow:hidden;
+  transition:
+    background var(--ease),
+    transform var(--motion-150) var(--ease-out);
+}
+.btn:active{
+  transform:scale(.97);
+  transition-duration:var(--motion-100),var(--motion-100);
+}
+
+/* Shimmer sekali jalan, hanya tombol solid */
+.btn:not(.ghost)::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);
+  transform:translate3d(-100%,0,0);
+  pointer-events:none;
+}
+@media (hover:hover){
+  .btn:not(.ghost):not([disabled]):hover::after{
+    transform:translate3d(100%,0,0);
+    transition:transform var(--motion-300) var(--ease-out);
+  }
+}
+
+/* Tombol bahaya (dipakai dialog konfirmasi) */
+.btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.danger:hover{background:#991B1B;border-color:#991B1B}
+
+/* Pulse badge: cincin 2 denyut lalu berhenti (bukan loop) */
+.tag.wait,.tag.bad,.badge.bad,.badge.wait{position:relative}
+.tag.wait::after,.tag.bad::after,.badge.bad::after,.badge.wait::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border:1px solid currentColor;
+  border-radius:inherit;
+  opacity:0;
+  pointer-events:none;
+  animation:mo-pulse var(--motion-300) var(--ease-out) 300ms 2;
+}
+@keyframes mo-pulse{
+  from{opacity:.5;transform:scale(1)}
+  to{opacity:0;transform:scale(1.18)}
+}
+
+/* ---------- 4. Modal & dialog ---------- */
+.ld-dialog{
+  width:min(420px,calc(100vw - 32px));
+  padding:0;
+  background:var(--surface);
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:var(--r-lg);
+  box-shadow:var(--shadow);
+}
+.ld-dialog::backdrop{background:rgba(15,23,42,.48)}
+
+.ld-dialog[open]{animation:mo-dialog-in var(--motion-200) var(--ease-out)}
+.ld-dialog[open]::backdrop{animation:mo-fade-in var(--motion-200) var(--ease-out)}
+.ld-dialog.is-closing{animation:mo-dialog-out var(--motion-150) var(--ease-in) forwards}
+.ld-dialog.is-closing::backdrop{animation:mo-fade-out var(--motion-150) var(--ease-in) forwards}
+
+@keyframes mo-dialog-in{
+  from{opacity:0;transform:translate3d(0,8px,0) scale(.96)}
+  to{opacity:1;transform:none}
+}
+@keyframes mo-dialog-out{
+  to{opacity:0;transform:translate3d(0,4px,0) scale(.98)}
+}
+@keyframes mo-fade-in{from{opacity:0}to{opacity:1}}
+@keyframes mo-fade-out{to{opacity:0}}
+
+.ld-dialog__panel{display:flex;flex-direction:column;gap:16px;padding:24px}
+.ld-dialog__head{display:flex;gap:14px;align-items:flex-start}
+.ld-dialog__icon{
+  width:40px;height:40px;flex:none;
+  display:grid;place-items:center;
+  border-radius:var(--r-sm);
+  background:var(--bad-bg);
+  color:var(--bad);
+}
+.ld-dialog__head h2{font-size:17px;margin-bottom:4px}
+.ld-dialog__head p{font-size:14px;color:var(--muted);line-height:1.5}
+.ld-dialog__actions{display:flex;justify-content:flex-end;gap:10px}
+
+/* Getar ikon peringatan: sekali, meluruh, tanpa overshoot */
+.ld-dialog[open] .ld-dialog__icon{
+  animation:mo-shake var(--motion-300) var(--ease-out) 150ms;
+}
+@keyframes mo-shake{
+  0%{transform:translate3d(0,0,0) rotate(0)}
+  20%{transform:translate3d(-3px,0,0) rotate(-4deg)}
+  40%{transform:translate3d(3px,0,0) rotate(4deg)}
+  60%{transform:translate3d(-2px,0,0) rotate(-2deg)}
+  80%{transform:translate3d(1px,0,0) rotate(1deg)}
+  100%{transform:translate3d(0,0,0) rotate(0)}
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation:none !important;
+    transition:none !important;
+  }
+}
