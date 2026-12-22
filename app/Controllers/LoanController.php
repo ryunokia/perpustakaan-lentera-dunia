@@ -111,7 +111,9 @@ class LoanController extends BaseController
             return redirect()->back()->with('error', 'Pengajuan peminjaman gagal disimpan. Silakan coba kembali.');
         }
 
-        return redirect()->to('/loans')->with('success', 'Pengajuan peminjaman berhasil dikirim dan menunggu persetujuan Admin.');
+        // Dari one-page ("kembali=home") kembali ke beranda; selain itu tetap ke /loans
+        $tujuan = $this->request->getPost('kembali') === 'home' ? '/' : '/loans';
+        return redirect()->to($tujuan)->with('success', 'Pengajuan peminjaman berhasil dikirim dan menunggu persetujuan Admin.');
     }
 
     // Membatalkan / menghapus pengajuan yang masih "menunggu"
@@ -287,7 +289,9 @@ class LoanController extends BaseController
             'jumlah_perpanjangan' => $loan['jumlah_perpanjangan'] + 1,
         ]);
 
-        return redirect()->to('/loans')->with('success', "Masa peminjaman berhasil diperpanjang {$aturan['hari_perpanjang']} hari hingga {$jatuhTempoBaru}.");
+        // Dari one-page ("kembali=home") kembali ke beranda; selain itu tetap ke /loans
+        $tujuan = $this->request->getPost('kembali') === 'home' ? '/' : '/loans';
+        return redirect()->to($tujuan)->with('success', "Masa peminjaman berhasil diperpanjang {$aturan['hari_perpanjang']} hari hingga {$jatuhTempoBaru}.");
     }
 
     // UC-03c & UC-03d: Catat Pengembalian -> Stok Bertambah & Hitung Denda Otomatis

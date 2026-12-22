@@ -5,7 +5,7 @@ use CodeIgniter\Router\RouteCollection;
 /** @var RouteCollection $routes */
 
 // Auth
-$routes->get('/', 'AuthController::login');
+$routes->get('/', 'HomeController::landing'); // One-page website (beranda + OPAC + area anggota)
 $routes->get('login', 'AuthController::login');
 $routes->get('login/admin', 'AuthController::loginAdmin');
 $routes->post('login', 'AuthController::attemptLogin');
@@ -13,10 +13,17 @@ $routes->get('register', 'AuthController::register');
 $routes->post('register', 'AuthController::attemptRegister');
 $routes->get('logout', 'AuthController::logout');
 
-// Halaman publik (OPAC terbuka untuk pengunjung)
-$routes->get('beranda', 'HomeController::index');
-$routes->get('layanan', static fn () => view('layanan'));
-$routes->get('books', 'BookController::index');
+// Beranda & Layanan kini bagian dari one-page "/" (URL lama tetap hidup lewat redirect)
+$routes->get('beranda', static fn () => redirect()->to(rtrim(base_url(), '/') . '/#beranda'));
+$routes->get('layanan', static fn () => redirect()->to(rtrim(base_url(), '/') . '/#layanan'));
+
+// OPAC kini bagian dari one-page "/" (#koleksi). URL lama tetap hidup lewat redirect,
+// filter (q, kategori_id, status, page) ikut terbawa.
+$routes->get('books', static function () {
+    $query = service('request')->getGet();
+    $url   = rtrim(base_url(), '/') . '/' . ($query ? '?' . http_build_query($query) : '') . '#koleksi';
+    return redirect()->to($url);
+});
 
 // Anggota (wajib login)
 $routes->group('', ['filter' => 'auth'], static function ($routes) {
@@ -26,7 +33,9 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
     $routes->post('loans/extend/(:num)', 'LoanController::extend/$1');
     $routes->post('loans/cancel/(:num)', 'LoanController::cancel/$1');
     $routes->get('fines', 'FineController::index');
+    $routes->get('fines/return', 'FineController::returned');          // kembali dari halaman Midtrans
     $routes->post('fines/pay/(:num)', 'FineController::pay/$1');
+    $routes->post('fines/sync/(:num)', 'FineController::sync/$1');     // periksa status pembayaran
 });
 
 // Notifikasi Midtrans (server-to-server)
@@ -65,4 +74,42 @@ $routes->group('admin', ['filter' => 'adminAuth'], static function ($routes) {
     $routes->get('users/edit/(:num)', 'Admin\UserController::edit/$1');
     $routes->post('users/update/(:num)', 'Admin\UserController::update/$1');
     $routes->post('users/delete/(:num)', 'Admin\UserController::delete/$1');
+
+    // SEMENTARA: diagnosa Midtrans. HAPUS setelah masalah selesai.
+if (ENVIRONMENT === 'development') {
+    $routes->get('debug/midtrans', static function () {
+        $cfg = config('Midtrans');
+        $key = $cfg->serverKey;
+
+        $out = [
+            'file_env_ada'        => is_file(ROOTPATH . '.env'),
+            'server_key_terisi'   => $key !== '',
+            'server_key_awalan'   => $key !== '' ? substr($key, 0, 14) : null, // harus "SB-Mid-server-"
+            'panjang_key'         => strlen($key),
+            'mode_production'     => $cfg->production,
+            'url_snap'            => $cfg->snapUrl(),
+        ];
+
+        try {
+            $res = service('curlrequest', ['timeout' => 15, 'connect_timeout' => 5])->post($cfg->snapUrl(), [
+                'headers' => [
+                    'Authorization' => 'Basic ' . base64_encode($key . ':'),
+                    'Accept'        => 'application/json',
+                    'Content-Type'  => 'application/json',
+                ],
+                'json' => [
+                    'transaction_details' => ['order_id' => 'TEST-' . time(), 'gross_amount' => 5000],
+                ],
+                'http_errors' => false,
+            ]);
+
+            $out['http_status'] = $res->getStatusCode();
+            $out['balasan']     = json_decode($res->getBody(), true) ?? $res->getBody();
+        } catch (\Throwable $e) {
+            $out['exception'] = get_class($e) . ': ' . $e->getMessage();
+        }
+
+        return service('response')->setJSON($out);
+    });
+}
 });

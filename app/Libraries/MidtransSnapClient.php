@@ -47,7 +47,8 @@ class MidtransSnapClient
                         'email'      => $details['email'],
                     ],
                     'callbacks' => [
-                        'finish' => site_url('fines'),
+                        // Setelah selesai di Midtrans, status diperiksa lalu pengguna kembali ke Area Anggota
+                        'finish' => site_url('fines/return'),
                     ],
                 ],
                 'http_errors' => false,
@@ -67,5 +68,37 @@ class MidtransSnapClient
             'token'        => (string) $payload['token'],
             'redirect_url' => (string) $payload['redirect_url'],
         ];
+    }
+
+    /**
+     * Cek status transaksi langsung ke Midtrans (server-to-server).
+     * Bila transaksi belum pernah dibuka pembayarannya, Midtrans membalas status_code 404
+     * tanpa transaction_status.
+     *
+     * @return array<string, mixed>
+     */
+    public function transactionStatus(string $orderId): array
+    {
+        if ($this->config->serverKey === '') {
+            throw new MidtransException('MIDTRANS_SERVER_KEY belum dikonfigurasi.');
+        }
+
+        $response = service('curlrequest', ['timeout' => 15, 'connect_timeout' => 5])->get(
+            $this->config->apiUrl() . '/v2/' . rawurlencode($orderId) . '/status',
+            [
+                'headers' => [
+                    'Authorization' => 'Basic ' . base64_encode($this->config->serverKey . ':'),
+                    'Accept'        => 'application/json',
+                ],
+                'http_errors' => false,
+            ]
+        );
+
+        $payload = json_decode($response->getBody(), true);
+        if (!is_array($payload)) {
+            throw new MidtransException('Respons status Midtrans tidak valid.');
+        }
+
+        return $payload;
     }
 }

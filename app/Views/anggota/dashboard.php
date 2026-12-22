@@ -81,7 +81,7 @@
           <p class="small muted num">NIM: <?= esc($nim) ?> &middot; <?= esc($jenisLabel) ?></p>
         </div>
         <div class="btn-row">
-          <a class="btn sm" href="<?= site_url('books') ?>">Cari Buku di OPAC</a>
+          <a class="btn sm" href="<?= rtrim(base_url(), '/') . '/#koleksi' ?>">Cari Buku di OPAC</a>
         </div>
       </div>
     </div>

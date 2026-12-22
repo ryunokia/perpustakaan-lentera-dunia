@@ -37,15 +37,17 @@
     <rect x="150" y="246" width="124" height="22" rx="4" fill="#3d6b55"/>
     <path d="M158 236h108M166 216h92M158 257h104" stroke="#f3ead2" stroke-width="2" stroke-linecap="round" opacity=".8"/>
 
-    <!-- lentera -->
-    <path d="M186 96c0-30 48-30 48 0" fill="none" stroke="#264D3B" stroke-width="6" stroke-linecap="round"/>
-    <circle cx="210" cy="64" r="5" fill="none" stroke="#264D3B" stroke-width="3"/>
-    <path d="M192 92h36l6 10h-48z" fill="#264D3B"/>
-    <rect x="190" y="102" width="40" height="76" rx="14" fill="#fff4cf" stroke="#264D3B" stroke-width="5"/>
-    <path d="M190 128c14 10 26 10 40 0M190 152c14-10 26-10 40 0" fill="none" stroke="#264D3B" stroke-width="2.5" opacity=".6"/>
-    <path class="ld-flame" d="M210 118c9 11 11 20 0 32c-11-12-9-21 0-32z" fill="#f6c453"/>
-    <path class="ld-flame" d="M210 130c4 6 5 11 0 17c-5-6-4-11 0-17z" fill="#fff1a8"/>
-    <rect x="186" y="176" width="48" height="12" rx="4" fill="#264D3B"/>
-    <rect x="176" y="186" width="68" height="8" rx="4" fill="#3d6b55"/>
+    <!-- lentera (dibungkus agar bisa berayun dari cincin atas) -->
+    <g class="ld-lantern">
+      <path d="M186 96c0-30 48-30 48 0" fill="none" stroke="#264D3B" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="210" cy="64" r="5" fill="none" stroke="#264D3B" stroke-width="3"/>
+      <path d="M192 92h36l6 10h-48z" fill="#264D3B"/>
+      <rect x="190" y="102" width="40" height="76" rx="14" fill="#fff4cf" stroke="#264D3B" stroke-width="5"/>
+      <path d="M190 128c14 10 26 10 40 0M190 152c14-10 26-10 40 0" fill="none" stroke="#264D3B" stroke-width="2.5" opacity=".6"/>
+      <path class="ld-flame" d="M210 118c9 11 11 20 0 32c-11-12-9-21 0-32z" fill="#f6c453"/>
+      <path class="ld-flame" d="M210 130c4 6 5 11 0 17c-5-6-4-11 0-17z" fill="#fff1a8"/>
+      <rect x="186" y="176" width="48" height="12" rx="4" fill="#264D3B"/>
+      <rect x="176" y="186" width="68" height="8" rx="4" fill="#3d6b55"/>
+    </g>
   </g>
 </svg>

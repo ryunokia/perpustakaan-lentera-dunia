@@ -10,13 +10,16 @@ class AuthController extends BaseController
     private const LOGIN_MAX_ATTEMPTS = 5;
     private const LOGIN_WINDOW       = 60;
 
+    // Tujuan setelah login: admin ke panel, anggota ke beranda (landing page)
+    private function homeFor(?string $peran): string
+    {
+        return $peran === 'admin' ? '/admin/dashboard' : '/';
+    }
+
     public function login()
     {
         if (session()->get('logged_in')) {
-            if (session()->get('peran') === 'admin') {
-                return redirect()->to('/admin/dashboard');
-            }
-            return redirect()->to('/dashboard');
+            return redirect()->to($this->homeFor(session()->get('peran')));
         }
         return view('auth/login');
     }
@@ -24,10 +27,7 @@ class AuthController extends BaseController
     public function loginAdmin()
     {
         if (session()->get('logged_in')) {
-            if (session()->get('peran') === 'admin') {
-                return redirect()->to('/admin/dashboard');
-            }
-            return redirect()->to('/dashboard');
+            return redirect()->to($this->homeFor(session()->get('peran')));
         }
         return view('auth/login_admin');
     }
@@ -35,10 +35,7 @@ class AuthController extends BaseController
     public function attemptLogin()
     {
         if (session()->get('logged_in')) {
-            if (session()->get('peran') === 'admin') {
-                return redirect()->to('/admin/dashboard');
-            }
-            return redirect()->to('/dashboard');
+            return redirect()->to($this->homeFor(session()->get('peran')));
         }
 
         $rules = [
@@ -102,7 +99,8 @@ class AuthController extends BaseController
                 return redirect()->to('/admin/dashboard');
             }
 
-            return redirect()->to('/dashboard');
+            // Anggota: login pertama langsung ke beranda
+            return redirect()->to('/')->with('success', 'Selamat datang, ' . $user['nama'] . '.');
         }
 
         return redirect()->back()->with('error', 'NIM/Email atau Kata Sandi salah.');
@@ -111,7 +109,7 @@ class AuthController extends BaseController
     public function register()
     {
         if (session()->get('logged_in')) {
-            return redirect()->to('/dashboard');
+            return redirect()->to($this->homeFor(session()->get('peran')));
         }
         return view('auth/register');
     }
@@ -119,7 +117,7 @@ class AuthController extends BaseController
     public function attemptRegister()
     {
         if (session()->get('logged_in')) {
-            return redirect()->to('/dashboard');
+            return redirect()->to($this->homeFor(session()->get('peran')));
         }
 
         $pesanSandi = 'Kata sandi minimal 6 karakter dan harus mengandung kombinasi huruf serta angka.';
@@ -166,6 +164,6 @@ class AuthController extends BaseController
     public function logout()
     {
         session()->destroy();
-        return redirect()->to('/login');
+        return redirect()->to('/');
     }
 }

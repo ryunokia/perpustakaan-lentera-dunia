@@ -76,7 +76,7 @@
         </table>
       </div>
     </div>
-    <p style="margin-top: 16px;"><a class="btn sm" href="<?= site_url('books') ?>">Cari buku untuk dipinjam</a></p>
+    <p style="margin-top: 16px;"><a class="btn sm" href="<?= rtrim(base_url(), '/') . '/#koleksi' ?>">Cari buku untuk dipinjam</a></p>
   </div>
 </section>
 <?= $this->endSection() ?>

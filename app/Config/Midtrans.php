@@ -22,4 +22,12 @@ class Midtrans extends BaseConfig
             ? 'https://app.midtrans.com/snap/v1/transactions'
             : 'https://app.sandbox.midtrans.com/snap/v1/transactions';
     }
+
+    // Endpoint API untuk cek status transaksi
+    public function apiUrl(): string
+    {
+        return $this->production
+            ? 'https://api.midtrans.com'
+            : 'https://api.sandbox.midtrans.com';
+    }
 }

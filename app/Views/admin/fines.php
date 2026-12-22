@@ -1,66 +1,217 @@
 <?= $this->extend('layouts/admin') ?>
 
 <?= $this->section('content') ?>
-<div class="card" style="background: #ffffff; padding: 24px; border-radius: 8px; border: 1px solid var(--border);">
-  <h3 style="margin-top: 0; color: #1E5631;">Manajemen Denda Otomatis</h3>
-  <p style="color: #475569; font-size: 13.5px; margin-bottom: 20px;">
-    Sistem secara otomatis memprioritaskan daftar keterlambatan di baris teratas dengan penanda warna merah.
-  </p>
+<?php
+  $rp  = static fn ($n): string => 'Rp ' . number_format((int) $n, 0, ',', '.');
+  $tgl = static fn (?string $d): string => $d ? date('d-m-Y', strtotime($d)) : '-';
 
-  <?php if (session()->getFlashdata('success')): ?>
-    <div class="alert ok" style="margin-bottom: 16px; padding: 10px 14px; background: #d1fae5; color: #065f46; border-radius: 6px;">
-      <?= esc(session()->getFlashdata('success')) ?>
-    </div>
-  <?php endif; ?>
-  <?php if (session()->getFlashdata('error')): ?>
-    <div class="alert bad" role="alert" style="margin-bottom: 16px;"><?= esc(session()->getFlashdata('error')) ?></div>
-  <?php endif; ?>
+  $statusMidtrans = static function (?string $s): string {
+      return [
+          ''           => 'Belum ada transaksi',
+          'creating'   => 'Memproses',
+          'pending'    => 'Menunggu pembayaran',
+          'settlement' => 'Berhasil',
+          'capture'    => 'Berhasil',
+          'expire'     => 'Kedaluwarsa',
+          'cancel'     => 'Dibatalkan',
+          'deny'       => 'Ditolak',
+          'failure'    => 'Gagal',
+          'failed'     => 'Gagal',
+      ][(string) $s] ?? (string) $s;
+  };
+?>
 
-  <div style="overflow-x: auto;">
-    <table style="width: 100%; border-collapse: collapse; font-size: 14px; text-align: left;">
+<?php if ($message = session()->getFlashdata('success')): ?>
+  <div class="alert ok" role="status"><?= esc($message) ?></div>
+<?php endif; ?>
+<?php if ($message = session()->getFlashdata('error')): ?>
+  <div class="alert bad" role="alert"><?= esc($message) ?></div>
+<?php endif; ?>
+
+<!-- Ringkasan -->
+<div class="grid4">
+  <div class="card stat <?= $ringkasan['anggota'] > 0 ? 'bad' : '' ?>">
+    <span>Anggota kena denda</span>
+    <b class="num"><?= (int) $ringkasan['anggota'] ?></b>
+  </div>
+  <div class="card stat <?= $ringkasan['terlambat'] > 0 ? 'bad' : '' ?>">
+    <span>Pinjaman terlambat</span>
+    <b class="num"><?= (int) $ringkasan['terlambat'] ?></b>
+  </div>
+  <div class="card stat wait">
+    <span>Estimasi denda berjalan</span>
+    <b class="num"><?= $rp($ringkasan['estimasi']) ?></b>
+  </div>
+  <div class="card stat">
+    <span>Denda belum dibayar</span>
+    <b class="num"><?= $rp($ringkasan['belum_bayar']) ?></b>
+  </div>
+</div>
+
+<!-- 1. Daftar anggota yang kena denda -->
+<div>
+  <div class="row-head">
+    <h2>Anggota yang terkena denda</h2>
+    <span class="small muted">Tarif: <?= $rp($tarif) ?> / hari / eksemplar. Urut dari total terbesar.</span>
+  </div>
+  <div class="table-wrap">
+    <table>
       <thead>
-        <tr style="border-bottom: 2px solid var(--border); color: #1E5631;">
-          <th style="padding: 10px;">No</th>
-          <th style="padding: 10px;">Nama Anggota</th>
-          <th style="padding: 10px;">Judul Buku</th>
-          <th style="padding: 10px;">Tanggal Tenggat</th>
-          <th style="padding: 10px;">Jumlah Denda</th>
-          <th style="padding: 10px;">Status</th>
-          <th style="padding: 10px;">Pembayaran</th>
+        <tr>
+          <th>No</th>
+          <th>Anggota</th>
+          <th>Pinjaman terlambat</th>
+          <th>Estimasi berjalan</th>
+          <th>Denda belum dibayar</th>
+          <th>Total tertanggung</th>
+          <th>Status</th>
         </tr>
       </thead>
       <tbody>
-        <?php if (!empty($fines)): ?>
-          <?php $no = 1; foreach ($fines as $row): ?>
-            <!-- Jika lewat tenggat (overdue), baris/teks diberi nuansa merah -->
-            <tr style="border-bottom: 1px solid var(--border); <?= $row['is_overdue'] ? 'background-color: #fef2f2; color: #991b1b;' : '' ?>">
-              <td style="padding: 12px 10px;"><?= $no++ ?></td>
-              <td style="padding: 12px 10px; font-weight: 600;"><?= esc($row['nama_peminjam']) ?></td>
-              <td style="padding: 12px 10px;"><?= esc($row['judul_buku']) ?></td>
-              <td style="padding: 12px 10px;">
-                <?= esc($row['tenggat']) ?>
-                <?php if ($row['is_overdue']): ?>
-                  <span style="display: block; font-size: 11px; font-weight: 700; color: #dc2626;">(Terlambat!)</span>
+        <?php if (!empty($members)): ?>
+          <?php foreach ($members as $i => $m): ?>
+            <tr>
+              <td class="num"><?= $i + 1 ?></td>
+              <td>
+                <div style="font-weight:700;"><?= esc($m['nama']) ?></div>
+                <div class="small muted num"><?= esc($m['nim']) ?></div>
+              </td>
+              <td class="num">
+                <?php if ($m['pinjaman_terlambat'] > 0): ?>
+                  <?= (int) $m['pinjaman_terlambat'] ?> buku
+                  <div class="small muted">terlama <?= (int) $m['hari_terlama'] ?> hari</div>
+                <?php else: ?>
+                  <span class="muted">-</span>
                 <?php endif; ?>
               </td>
-              <td style="padding: 12px 10px; font-weight: 600;">Rp <?= number_format($row['jumlah_denda'], 0, ',', '.') ?></td>
-              <td style="padding: 12px 10px;">
-                <span style="background: <?= $row['is_overdue'] ? '#fee2e2' : '#fef3c7' ?>; color: <?= $row['is_overdue'] ? '#b91c1c' : '#d97706' ?>; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 600;">
-                  <?= esc($row['status_denda']) ?>
-                </span>
+              <td class="num"><?= $m['estimasi_denda'] > 0 ? $rp($m['estimasi_denda']) : '-' ?></td>
+              <td class="num">
+                <?php if ($m['denda_belum_bayar'] > 0): ?>
+                  <?= $rp($m['denda_belum_bayar']) ?>
+                  <div class="small muted"><?= (int) $m['denda_tercatat'] ?> denda tercatat</div>
+                <?php else: ?>
+                  -
+                <?php endif; ?>
               </td>
-              <td style="padding: 12px 10px; text-align: center;">
-                <?= esc($row['midtrans_transaction_status'] ?: 'Belum ada transaksi') ?>
-                <?php if (!empty($row['midtrans_payment_type'])): ?>
-                  <span style="display: block; font-size: 11px;">Metode: <?= esc($row['midtrans_payment_type']) ?></span>
+              <td class="num"><strong><?= $rp($m['total']) ?></strong></td>
+              <td>
+                <?php if ($m['pinjaman_terlambat'] > 0): ?>
+                  <span class="badge bad">Masih terlambat</span>
+                <?php else: ?>
+                  <span class="badge wait">Menunggu pembayaran</span>
                 <?php endif; ?>
               </td>
             </tr>
           <?php endforeach; ?>
         <?php else: ?>
-          <tr>
-            <td colspan="7" style="padding: 20px; text-align: center; color: #64748b;">Tidak ada data denda aktif.</td>
-          </tr>
+          <tr><td colspan="7" class="empty-row">Tidak ada anggota yang sedang terkena denda.</td></tr>
+        <?php endif; ?>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 2. Pinjaman terlambat yang belum dikembalikan -->
+<div>
+  <div class="row-head">
+    <h2>Pinjaman terlambat (belum dikembalikan)</h2>
+    <span class="small muted">Denda dibuat otomatis saat pengembalian dicatat.</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Anggota</th>
+          <th>Judul buku</th>
+          <th>Jatuh tempo</th>
+          <th>Terlambat</th>
+          <th>Estimasi denda</th>
+          <th style="text-align:right;">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <?php if (!empty($overdue)): ?>
+          <?php foreach ($overdue as $loan): ?>
+            <tr>
+              <td>
+                <div style="font-weight:700;"><?= esc($loan['nama_peminjam']) ?></div>
+                <div class="small muted num"><?= esc($loan['nim']) ?></div>
+              </td>
+              <td>
+                <?= esc($loan['judul_buku']) ?>
+                <div class="small muted num"><?= esc($loan['kode_buku']) ?></div>
+              </td>
+              <td class="num"><?= esc($tgl($loan['jatuh_tempo'])) ?></td>
+              <td><span class="badge bad num"><?= (int) $loan['hari_terlambat'] ?> hari</span></td>
+              <td class="num"><strong><?= $rp($loan['estimasi_denda']) ?></strong></td>
+              <td style="text-align:right;">
+                <form method="post" action="<?= site_url('admin/transactions/return/' . (int) $loan['id']) ?>" style="display:inline;"
+                      onsubmit="return confirm('Catat pengembalian buku ini? Denda akan dibuat otomatis.')">
+                  <?= csrf_field() ?>
+                  <button class="btn xs ghost" type="submit">Catat pengembalian</button>
+                </form>
+              </td>
+            </tr>
+          <?php endforeach; ?>
+        <?php else: ?>
+          <tr><td colspan="6" class="empty-row">Tidak ada pinjaman yang melewati jatuh tempo.</td></tr>
+        <?php endif; ?>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 3. Denda tercatat & status pembayaran -->
+<div>
+  <div class="row-head">
+    <h2>Denda tercatat dan status pembayaran</h2>
+    <span class="small muted">Pembayaran anggota diproses lewat Midtrans.</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>No</th>
+          <th>Anggota</th>
+          <th>Judul buku</th>
+          <th>Jatuh tempo</th>
+          <th>Jumlah denda</th>
+          <th>Status</th>
+          <th>Pembayaran</th>
+        </tr>
+      </thead>
+      <tbody>
+        <?php if (!empty($fines)): ?>
+          <?php $no = 1; foreach ($fines as $row): ?>
+            <?php $lunas = $row['status_bayar'] === 'lunas'; ?>
+            <tr>
+              <td class="num"><?= $no++ ?></td>
+              <td>
+                <div style="font-weight:700;"><?= esc($row['nama_peminjam']) ?></div>
+                <div class="small muted num"><?= esc($row['nim']) ?></div>
+              </td>
+              <td><?= esc($row['judul_buku']) ?></td>
+              <td class="num">
+                <?= esc($tgl($row['tenggat'])) ?>
+                <div class="small muted">terlambat <?= (int) $row['hari_terlambat'] ?> hari</div>
+              </td>
+              <td class="num"><strong><?= $rp($row['jumlah_denda']) ?></strong></td>
+              <td>
+                <span class="badge <?= $lunas ? 'ok' : 'bad' ?>"><?= $lunas ? 'Lunas' : 'Belum dibayar' ?></span>
+              </td>
+              <td>
+                <?= esc($statusMidtrans($row['midtrans_transaction_status'] ?? '')) ?>
+                <?php if (!empty($row['midtrans_payment_type'])): ?>
+                  <div class="small muted">Metode: <?= esc(str_replace('_', ' ', $row['midtrans_payment_type'])) ?></div>
+                <?php endif; ?>
+                <?php if (!empty($row['midtrans_paid_at'])): ?>
+                  <div class="small muted num"><?= esc(date('d-m-Y H:i', strtotime($row['midtrans_paid_at']))) ?></div>
+                <?php endif; ?>
+              </td>
+            </tr>
+          <?php endforeach; ?>
+        <?php else: ?>
+          <tr><td colspan="7" class="empty-row">Belum ada denda tercatat.</td></tr>
         <?php endif; ?>
       </tbody>
     </table>
