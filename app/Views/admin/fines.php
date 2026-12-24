@@ -2,22 +2,19 @@
 
 <?= $this->section('content') ?>
 <?php
-  $rp  = static fn ($n): string => 'Rp ' . number_format((int) $n, 0, ',', '.');
-  $tgl = static fn (?string $d): string => $d ? date('d-m-Y', strtotime($d)) : '-';
+  $rp      = static fn ($n): string => 'Rp ' . number_format((int) $n, 0, ',', '.');
+  $tgl     = static fn (?string $d): string => $d ? date('d-m-Y', strtotime($d)) : '-';
+  $payment = $payment ?? config('Payment');
 
-  $statusMidtrans = static function (?string $s): string {
+  $badgeClass = static function (string $state): string {
       return [
-          ''           => 'Belum ada transaksi',
-          'creating'   => 'Memproses',
-          'pending'    => 'Menunggu pembayaran',
-          'settlement' => 'Berhasil',
-          'capture'    => 'Berhasil',
-          'expire'     => 'Kedaluwarsa',
-          'cancel'     => 'Dibatalkan',
-          'deny'       => 'Ditolak',
-          'failure'    => 'Gagal',
-          'failed'     => 'Gagal',
-      ][(string) $s] ?? (string) $s;
+          'lunas'      => 'ok',
+          'verifikasi' => 'wait',
+          'pending'    => 'wait',
+          'ditolak'    => 'bad',
+          'gagal'      => 'bad',
+          'belum'      => 'bad',
+      ][$state] ?? 'bad';
   };
 ?>
 
@@ -26,6 +23,12 @@
 <?php endif; ?>
 <?php if ($message = session()->getFlashdata('error')): ?>
   <div class="alert bad" role="alert"><?= esc($message) ?></div>
+<?php endif; ?>
+
+<?php if (($ringkasan['verifikasi'] ?? 0) > 0): ?>
+  <div class="alert wait" role="status">
+    Ada <strong><?= (int) $ringkasan['verifikasi'] ?></strong> bukti pembayaran DANA yang menunggu verifikasi Anda di tabel <strong>Denda tercatat dan status pembayaran</strong>.
+  </div>
 <?php endif; ?>
 
 <!-- Ringkasan -->
@@ -39,8 +42,8 @@
     <b class="num"><?= (int) $ringkasan['terlambat'] ?></b>
   </div>
   <div class="card stat wait">
-    <span>Estimasi denda berjalan</span>
-    <b class="num"><?= $rp($ringkasan['estimasi']) ?></b>
+    <span>Menunggu verifikasi bukti</span>
+    <b class="num"><?= (int) ($ringkasan['verifikasi'] ?? 0) ?></b>
   </div>
   <div class="card stat">
     <span>Denda belum dibayar</span>
@@ -161,11 +164,11 @@
   </div>
 </div>
 
-<!-- 3. Denda tercatat & status pembayaran -->
+<!-- 3. Denda tercatat & verifikasi pembayaran DANA QR -->
 <div>
   <div class="row-head">
     <h2>Denda tercatat dan status pembayaran</h2>
-    <span class="small muted">Pembayaran anggota diproses lewat Midtrans.</span>
+    <span class="small muted">Metode aktif: QR Code DANA (<?= esc($payment->danaNumber) ?>). Verifikasi bukti transfer untuk menandai lunas.</span>
   </div>
   <div class="table-wrap">
     <table>
@@ -174,38 +177,87 @@
           <th>No</th>
           <th>Anggota</th>
           <th>Judul buku</th>
-          <th>Jatuh tempo</th>
           <th>Jumlah denda</th>
           <th>Status</th>
-          <th>Pembayaran</th>
+          <th>Pembayaran &amp; Bukti</th>
+          <th style="text-align:right;">Verifikasi</th>
         </tr>
       </thead>
       <tbody>
         <?php if (!empty($fines)): ?>
           <?php $no = 1; foreach ($fines as $row): ?>
-            <?php $lunas = $row['status_bayar'] === 'lunas'; ?>
+            <?php
+              $state = $row['payment_state'] ?? \App\Models\FineModel::paymentState($row);
+              $label = $row['status_denda'] ?? \App\Models\FineModel::paymentStateLabel($state);
+              $lunas = $state === 'lunas';
+            ?>
             <tr>
               <td class="num"><?= $no++ ?></td>
               <td>
                 <div style="font-weight:700;"><?= esc($row['nama_peminjam']) ?></div>
                 <div class="small muted num"><?= esc($row['nim']) ?></div>
               </td>
-              <td><?= esc($row['judul_buku']) ?></td>
-              <td class="num">
-                <?= esc($tgl($row['tenggat'])) ?>
-                <div class="small muted">terlambat <?= (int) $row['hari_terlambat'] ?> hari</div>
+              <td>
+                <?= esc($row['judul_buku']) ?>
+                <div class="small muted num">Jatuh tempo <?= esc($tgl($row['tenggat'])) ?> &middot; <?= (int) $row['hari_terlambat'] ?> hari</div>
               </td>
               <td class="num"><strong><?= $rp($row['jumlah_denda']) ?></strong></td>
               <td>
-                <span class="badge <?= $lunas ? 'ok' : 'bad' ?>"><?= $lunas ? 'Lunas' : 'Belum dibayar' ?></span>
+                <span class="badge <?= $badgeClass($state) ?>"><?= esc($label) ?></span>
+                <?php if (!empty($row['catatan_admin'])): ?>
+                  <div class="small muted" style="margin-top:4px;max-width:200px;"><?= esc($row['catatan_admin']) ?></div>
+                <?php endif; ?>
               </td>
               <td>
-                <?= esc($statusMidtrans($row['midtrans_transaction_status'] ?? '')) ?>
-                <?php if (!empty($row['midtrans_payment_type'])): ?>
-                  <div class="small muted">Metode: <?= esc(str_replace('_', ' ', $row['midtrans_payment_type'])) ?></div>
+                <?php if (!empty($row['midtrans_order_id'])): ?>
+                  <div class="small num"><strong><?= esc($row['midtrans_order_id']) ?></strong></div>
+                <?php endif; ?>
+                <?php if (!empty($row['metode_label'])): ?>
+                  <div class="small muted">Metode: <?= esc($row['metode_label']) ?></div>
+                <?php endif; ?>
+                <?php if (!empty($row['nama_pengirim'])): ?>
+                  <div class="small muted">Pengirim: <?= esc($row['nama_pengirim']) ?></div>
+                <?php endif; ?>
+                <?php if (!empty($row['catatan_pembayaran'])): ?>
+                  <div class="small muted">Catatan: <?= esc($row['catatan_pembayaran']) ?></div>
+                <?php endif; ?>
+                <?php if (!empty($row['bukti_pembayaran'])): ?>
+                  <div style="margin-top:6px;">
+                    <a class="btn xs ghost" href="<?= site_url('admin/fines/proof/' . (int) $row['id']) ?>" target="_blank" rel="noopener">
+                      Lihat Bukti Transfer
+                    </a>
+                  </div>
+                <?php elseif (!$lunas): ?>
+                  <span class="small muted">Belum ada bukti</span>
                 <?php endif; ?>
                 <?php if (!empty($row['midtrans_paid_at'])): ?>
-                  <div class="small muted num"><?= esc(date('d-m-Y H:i', strtotime($row['midtrans_paid_at']))) ?></div>
+                  <div class="small muted num" style="margin-top:4px;">Lunas: <?= esc(date('d-m-Y H:i', strtotime($row['midtrans_paid_at']))) ?></div>
+                <?php endif; ?>
+              </td>
+              <td style="text-align:right;min-width:190px;">
+                <?php if ($lunas): ?>
+                  <span class="small muted">Terverifikasi</span>
+                <?php else: ?>
+                  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+                    <form method="post" action="<?= site_url('admin/fines/approve/' . (int) $row['id']) ?>" style="display:inline;"
+                          onsubmit="return confirm('Verifikasi pembayaran denda <?= esc($row['nama_peminjam'], 'js') ?> sebesar <?= esc($rp($row['jumlah_denda']), 'js') ?> sebagai Lunas?')">
+                      <?= csrf_field() ?>
+                      <button class="btn xs" type="submit">
+                        <?= $state === 'verifikasi' ? 'Verifikasi Lunas' : 'Tandai Lunas' ?>
+                      </button>
+                    </form>
+
+                    <?php if ($state === 'verifikasi'): ?>
+                      <details class="dana-reject-box">
+                        <summary class="btn xs danger">Tolak Bukti</summary>
+                        <form method="post" action="<?= site_url('admin/fines/reject/' . (int) $row['id']) ?>" class="dana-reject-form">
+                          <?= csrf_field() ?>
+                          <input type="text" name="catatan_admin" maxlength="255" placeholder="Alasan penolakan (opsional)">
+                          <button class="btn xs danger" type="submit">Konfirmasi Tolak</button>
+                        </form>
+                      </details>
+                    <?php endif; ?>
+                  </div>
                 <?php endif; ?>
               </td>
             </tr>

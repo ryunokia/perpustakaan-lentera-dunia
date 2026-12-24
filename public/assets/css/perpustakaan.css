@@ -561,3 +561,89 @@ tbody.is-replaying tr{animation:none}
     transition:none !important;
   }
 }
+
+/* ==========================================================
+   PEMBAYARAN DENDA VIA QR CODE DANA
+   ========================================================== */
+.dana-pay-grid{
+  display:grid;
+  grid-template-columns:minmax(300px,440px) minmax(0,1fr);
+  gap:24px;
+  align-items:start;
+}
+.dana-side-col{display:flex;flex-direction:column;gap:20px}
+.dana-qr-card{display:flex;flex-direction:column;gap:18px;align-items:center;text-align:center}
+.dana-qr-head{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.dana-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 12px;border-radius:99px;
+  background:#E0F2FE;color:#0369A1;
+  font-size:12px;font-weight:700;
+}
+.dana-qr-frame{
+  width:100%;max-width:340px;
+  padding:10px;border-radius:var(--r-md);
+  border:1px solid var(--border);background:#fff;
+  box-shadow:var(--shadow);
+}
+.dana-qr-img{display:block;width:100%;height:auto;border-radius:var(--r-sm)}
+.dana-account-box{
+  width:100%;padding:14px 16px;
+  border-radius:var(--r-sm);background:var(--canvas);
+  border:1px solid var(--border);
+  display:flex;flex-direction:column;gap:6px;align-items:center;
+}
+.dana-copy-row{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.dana-number{font-size:20px;font-weight:800;color:#0369A1;letter-spacing:.02em}
+.dana-steps{width:100%;text-align:left;padding-top:4px;border-top:1px solid var(--border)}
+.dana-steps h3{font-size:14px;font-weight:700;margin-bottom:8px;color:var(--text)}
+.dana-steps ol{padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);line-height:1.5}
+.dana-download-row{width:100%;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+
+.dana-summary{display:flex;flex-direction:column;gap:10px;margin:0}
+.dana-summary > div{
+  display:flex;justify-content:space-between;align-items:flex-start;gap:12px;
+  padding-bottom:10px;border-bottom:1px solid var(--border);font-size:14px;
+}
+.dana-summary > div:last-child{padding-bottom:0;border-bottom:0}
+.dana-summary dt{color:var(--muted);flex:none}
+.dana-summary dd{margin:0;text-align:right;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.dana-summary-total dt{font-weight:700;color:var(--text)}
+.dana-summary-total dd strong{font-size:20px;color:var(--primary)}
+.dana-mini-copy{
+  border:1px solid var(--border);background:#fff;color:var(--primary);
+  border-radius:6px;padding:2px 8px;font-size:11.5px;font-weight:700;cursor:pointer;
+}
+.dana-mini-copy:hover{background:var(--soft);border-color:var(--primary)}
+
+.dana-file-input{
+  height:auto !important;padding:10px 12px !important;
+  background:var(--canvas) !important;border-style:dashed !important;
+  cursor:pointer;
+}
+.dana-preview-wrap{
+  margin-top:8px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;
+  padding:10px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--canvas);
+}
+.dana-preview-wrap img,.dana-proof-preview img{
+  max-width:100%;max-height:260px;border-radius:var(--r-sm);
+  border:1px solid var(--border);object-fit:contain;background:#fff;
+}
+.dana-proof-preview{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+
+.dana-reject-box{position:relative}
+.dana-reject-box summary{list-style:none;cursor:pointer}
+.dana-reject-box summary::-webkit-details-marker{display:none}
+.dana-reject-form{
+  margin-top:8px;display:flex;flex-direction:column;gap:6px;
+  padding:10px;border:1px solid var(--border);border-radius:var(--r-sm);
+  background:var(--canvas);min-width:210px;text-align:left;
+}
+.dana-reject-form input{
+  height:36px;border:1px solid var(--border);border-radius:6px;padding:0 10px;
+  font:500 13px 'Plus Jakarta Sans',sans-serif;color:var(--text);background:#fff;
+}
+
+@media (max-width:900px){
+  .dana-pay-grid{grid-template-columns:1fr}
+}

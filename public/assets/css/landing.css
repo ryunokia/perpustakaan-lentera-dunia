@@ -282,10 +282,10 @@ p{max-width:62ch}
 .lp-loans,.lp-fines{display:grid;gap:12px}
 .lp-loan,.lp-fine{display:flex;align-items:center;gap:16px;padding:16px 18px;border:1px solid var(--border);border-left:4px solid var(--primary);border-radius:var(--r-md);background:var(--surface);transition:border-color var(--motion-150) ease,transform var(--motion-150) var(--ease-out)}
 .lp-loan:hover,.lp-fine:hover{border-color:#CBD5E1;border-left-color:var(--primary);transform:translate3d(0,-1px,0)}
-.lp-loan.is-late,.lp-fine.is-belum,.lp-fine.is-gagal{border-left-color:var(--bad)}
-.lp-loan.is-late:hover,.lp-fine.is-belum:hover,.lp-fine.is-gagal:hover{border-left-color:var(--bad)}
-.lp-fine.is-pending,.lp-fine.is-proses,.lp-loan.is-wait{border-left-color:var(--wait)}
-.lp-fine.is-pending:hover,.lp-fine.is-proses:hover,.lp-loan.is-wait:hover{border-left-color:var(--wait)}
+.lp-loan.is-late,.lp-fine.is-belum,.lp-fine.is-ditolak,.lp-fine.is-gagal{border-left-color:var(--bad)}
+.lp-loan.is-late:hover,.lp-fine.is-belum:hover,.lp-fine.is-ditolak:hover,.lp-fine.is-gagal:hover{border-left-color:var(--bad)}
+.lp-fine.is-pending,.lp-fine.is-verifikasi,.lp-fine.is-proses,.lp-loan.is-wait{border-left-color:var(--wait)}
+.lp-fine.is-pending:hover,.lp-fine.is-verifikasi:hover,.lp-fine.is-proses:hover,.lp-loan.is-wait:hover{border-left-color:var(--wait)}
 .lp-loan__body,.lp-fine__body{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
 .lp-loan__body strong,.lp-fine__body strong{font-size:15px;line-height:1.35}
 .lp-loan__body span,.lp-loan__body small,.lp-fine__body small{font-size:13px;color:var(--muted);line-height:1.5}

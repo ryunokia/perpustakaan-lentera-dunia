@@ -469,11 +469,13 @@ $langkah = [
             $terpakai = (int) $member['terpakai'];
             $persen   = min(1, $terpakai / $kuota);
             $dendaStatus = [
-                'belum'   => ['Belum dibayar', 'lp-tag--bad'],
-                'pending' => ['Menunggu pembayaran', 'lp-tag--wait'],
-                'proses'  => ['Sedang diproses', 'lp-tag--wait'],
-                'gagal'   => ['Pembayaran gagal', 'lp-tag--bad'],
-                'lunas'   => ['Lunas', 'lp-tag--ok'],
+                'belum'      => ['Belum dibayar', 'lp-tag--bad'],
+                'verifikasi' => ['Menunggu verifikasi', 'lp-tag--wait'],
+                'ditolak'    => ['Bukti ditolak', 'lp-tag--bad'],
+                'pending'    => ['Menunggu pembayaran', 'lp-tag--wait'],
+                'proses'     => ['Sedang diproses', 'lp-tag--wait'],
+                'gagal'      => ['Pembayaran gagal', 'lp-tag--bad'],
+                'lunas'      => ['Lunas', 'lp-tag--ok'],
             ];
           ?>
           <div class="lp-head lp-head--row">
@@ -593,23 +595,27 @@ $langkah = [
             <?php endif; ?>
           </div>
 
-          <!-- Denda & pembayaran (Midtrans) -->
+          <!-- Denda & pembayaran (QR Code DANA) -->
           <div class="lp-block" id="anggota-denda">
             <h3 class="lp-sub lp-sub--tight">Denda dan pembayaran</h3>
             <?php if (!empty($member['denda'])): ?>
               <ul class="lp-fines">
                 <?php foreach ($member['denda'] as $f): ?>
-                  <?php [$labelDenda, $kelasDenda] = $dendaStatus[$f['state']]; ?>
+                  <?php [$labelDenda, $kelasDenda] = $dendaStatus[$f['state']] ?? ['Belum dibayar', 'lp-tag--bad']; ?>
                   <li class="lp-fine is-<?= esc($f['state'], 'attr') ?>">
                     <div class="lp-fine__body">
                       <strong><?= esc($f['judul']) ?></strong>
                       <small>Terlambat <?= (int) $f['hari'] ?> hari, jatuh tempo <span class="num"><?= esc($tgl($f['tenggat'])) ?></span></small>
                       <?php if ($f['state'] === 'lunas'): ?>
-                        <small>Dibayar<?= $f['metode'] !== '' ? ' via ' . esc(str_replace('_', ' ', $f['metode'])) : '' ?><?= $f['dibayar'] ? ' pada ' . esc(date('d-m-Y H:i', strtotime($f['dibayar']))) : '' ?>.</small>
+                        <small>Dibayar<?= $f['metode'] !== '' ? ' via ' . esc($f['metode']) : '' ?><?= $f['dibayar'] ? ' pada ' . esc(date('d-m-Y H:i', strtotime($f['dibayar']))) : '' ?>.</small>
+                      <?php elseif ($f['state'] === 'verifikasi'): ?>
+                        <small>Bukti transfer DANA sudah dikirim dan sedang menunggu verifikasi admin.</small>
+                      <?php elseif ($f['state'] === 'ditolak'): ?>
+                        <small style="color:var(--bad);">Bukti ditolak<?= $f['catatan'] !== '' ? ': ' . esc($f['catatan']) : '' ?>. Silakan unggah ulang bukti transfer.</small>
                       <?php elseif ($f['state'] === 'gagal'): ?>
-                        <small>Transaksi sebelumnya kedaluwarsa atau gagal. Anda bisa membayar lagi.</small>
+                        <small>Transaksi sebelumnya kedaluwarsa atau gagal. Anda bisa membayar via QR Code DANA.</small>
                       <?php elseif ($f['state'] === 'pending'): ?>
-                        <small>Selesaikan pembayaran di halaman Midtrans, lalu periksa status.</small>
+                        <small>Lanjutkan pembayaran melalui QR Code DANA, lalu unggah bukti transfer.</small>
                       <?php endif; ?>
                     </div>
 
@@ -618,17 +624,18 @@ $langkah = [
                     <div class="lp-fine__side">
                       <span class="lp-tag <?= $kelasDenda ?>"><?= esc($labelDenda) ?></span>
 
-                      <?php if (in_array($f['state'], ['belum', 'gagal', 'pending'], true)): ?>
+                      <?php if (in_array($f['state'], ['belum', 'ditolak', 'gagal', 'pending'], true)): ?>
                         <form method="post" action="<?= site_url('fines/pay/' . (int) $f['id']) ?>" data-jump="anggota-denda" data-once>
                           <?= csrf_field() ?>
                           <input type="hidden" name="kembali" value="home">
                           <button class="lp-btn lp-btn--sm" type="submit">
-                            <?= $svg($ic['card'], 16) ?><?= $f['state'] === 'pending' ? 'Lanjutkan pembayaran' : 'Bayar sekarang' ?>
+                            <?= $svg($ic['card'], 16) ?><?= $f['state'] === 'ditolak' ? 'Upload ulang bukti' : 'Bayar via DANA QR' ?>
                           </button>
                         </form>
                       <?php endif; ?>
 
-                      <?php if (in_array($f['state'], ['pending', 'proses'], true)): ?>
+                      <?php if ($f['state'] === 'verifikasi'): ?>
+                        <a class="lp-btn lp-btn--ghost lp-btn--sm" href="<?= site_url('fines/pay/' . (int) $f['id']) ?>?kembali=home">Lihat bukti</a>
                         <form method="post" action="<?= site_url('fines/sync/' . (int) $f['id']) ?>" data-jump="anggota-denda" data-once>
                           <?= csrf_field() ?>
                           <input type="hidden" name="kembali" value="home">
@@ -640,7 +647,7 @@ $langkah = [
                 <?php endforeach; ?>
               </ul>
               <p class="lp-payinfo">
-                Pembayaran diproses lewat Midtrans. Anda diarahkan ke halaman pembayaran yang aman, lalu kembali ke sini setelah selesai.
+                Pembayaran denda menggunakan <strong>QR Code DANA</strong> (<?= esc(config('Payment')->danaNumber) ?>). Scan QR, transfer sesuai nominal, lalu unggah bukti pembayaran untuk diverifikasi admin.
               </p>
             <?php else: ?>
               <div class="lp-empty">

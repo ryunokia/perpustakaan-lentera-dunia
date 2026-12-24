@@ -176,19 +176,7 @@ class HomeController extends BaseController
         $totalBelum = 0;
 
         foreach ((new FineModel())->getFinesDetail($userId) as $f) {
-            $trx = (string) ($f['midtrans_transaction_status'] ?? '');
-
-            if ($f['status_bayar'] === 'lunas') {
-                $state = 'lunas';
-            } elseif ($trx === 'pending' && !empty($f['midtrans_redirect_url'])) {
-                $state = 'pending';
-            } elseif ($trx === 'creating') {
-                $state = 'proses';
-            } elseif (in_array($trx, ['expire', 'cancel', 'deny', 'failure', 'failed'], true)) {
-                $state = 'gagal';
-            } else {
-                $state = 'belum';
-            }
+            $state = FineModel::paymentState($f);
 
             $item = [
                 'id'      => (int) $f['id'],
@@ -197,8 +185,11 @@ class HomeController extends BaseController
                 'hari'    => (int) $f['hari_terlambat'],
                 'jumlah'  => (int) $f['jumlah_denda'],
                 'state'   => $state,
-                'metode'  => (string) ($f['midtrans_payment_type'] ?? ''),
+                'metode'  => FineModel::paymentMethodLabel((string) ($f['midtrans_payment_type'] ?? '')),
                 'dibayar' => $f['midtrans_paid_at'] ?? null,
+                'order'   => (string) ($f['midtrans_order_id'] ?? ''),
+                'catatan' => (string) ($f['catatan_admin'] ?? ''),
+                'bukti'   => !empty($f['bukti_pembayaran']),
             ];
 
             if ($state === 'lunas') {

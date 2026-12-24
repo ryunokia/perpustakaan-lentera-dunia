@@ -33,8 +33,11 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
     $routes->post('loans/extend/(:num)', 'LoanController::extend/$1');
     $routes->post('loans/cancel/(:num)', 'LoanController::cancel/$1');
     $routes->get('fines', 'FineController::index');
-    $routes->get('fines/return', 'FineController::returned');          // kembali dari halaman Midtrans
-    $routes->post('fines/pay/(:num)', 'FineController::pay/$1');
+    $routes->get('fines/return', 'FineController::returned');          // kembali dari halaman pembayaran
+    $routes->get('fines/pay/(:num)', 'FineController::checkout/$1');   // halaman pembayaran QR Code DANA
+    $routes->post('fines/pay/(:num)', 'FineController::pay/$1');       // buat kode & arahkan ke QR Code DANA
+    $routes->post('fines/confirm/(:num)', 'FineController::confirm/$1'); // unggah bukti transfer DANA
+    $routes->get('fines/proof/(:num)', 'FineController::proof/$1');    // lihat bukti pembayaran (pemilik/admin)
     $routes->post('fines/sync/(:num)', 'FineController::sync/$1');     // periksa status pembayaran
 });
 
@@ -67,6 +70,9 @@ $routes->group('admin', ['filter' => 'adminAuth'], static function ($routes) {
     $routes->post('transactions/cancel/(:num)', '\App\Controllers\LoanController::cancel/$1');
 
     $routes->get('fines', 'Admin\FineController::index');
+    $routes->post('fines/approve/(:num)', 'Admin\FineController::approve/$1');
+    $routes->post('fines/reject/(:num)', 'Admin\FineController::reject/$1');
+    $routes->get('fines/proof/(:num)', '\App\Controllers\FineController::proof/$1');
 
     $routes->get('users', 'Admin\UserController::index');
     $routes->get('users/create', 'Admin\UserController::create');
