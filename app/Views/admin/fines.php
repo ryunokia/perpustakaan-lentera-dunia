@@ -27,7 +27,7 @@
 
 <?php if (($ringkasan['verifikasi'] ?? 0) > 0): ?>
   <div class="alert wait" role="status">
-    Ada <strong><?= (int) $ringkasan['verifikasi'] ?></strong> bukti pembayaran DANA yang menunggu verifikasi Anda di tabel <strong>Denda tercatat dan status pembayaran</strong>.
+    Ada <strong><?= (int) $ringkasan['verifikasi'] ?></strong> bukti pembayaran QRIS yang menunggu verifikasi Anda di tabel <strong>Denda tercatat dan status pembayaran</strong>.
   </div>
 <?php endif; ?>
 
@@ -164,11 +164,11 @@
   </div>
 </div>
 
-<!-- 3. Denda tercatat & verifikasi pembayaran DANA QR -->
+<!-- 3. Denda tercatat & verifikasi pembayaran QRIS -->
 <div>
   <div class="row-head">
     <h2>Denda tercatat dan status pembayaran</h2>
-    <span class="small muted">Metode aktif: QR Code DANA (<?= esc($payment->danaNumber) ?>). Verifikasi bukti transfer untuk menandai lunas.</span>
+    <span class="small muted">Metode aktif: QRIS (NMID <?= esc($payment->danaNumber) ?>). Verifikasi bukti pembayaran untuk menandai lunas.</span>
   </div>
   <div class="table-wrap">
     <table>

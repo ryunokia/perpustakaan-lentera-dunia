@@ -23,10 +23,10 @@ class Payment extends BaseConfig
     {
         parent::__construct();
 
-        $this->danaNumber      = (string) env('PAYMENT_DANA_NUMBER', '0852 - 9359 - 7010');
-        $this->danaAccountType = (string) env('PAYMENT_DANA_ACCOUNT_TYPE', 'Akun DANA • Personal');
+        $this->danaNumber      = (string) env('PAYMENT_DANA_NUMBER', '101026498760374');
+        $this->danaAccountType = (string) env('PAYMENT_DANA_ACCOUNT_TYPE', 'QRIS • GPN');
         $this->danaAccountName = (string) env('PAYMENT_DANA_NAME', 'Perpustakaan Lentera Dunia');
-        $this->danaQrImage     = (string) env('PAYMENT_DANA_QR_IMAGE', 'assets/images/dana-qr-denda.png');
+        $this->danaQrImage     = (string) env('PAYMENT_DANA_QR_IMAGE', 'assets/images/qris-qr-denda.png');
         $this->uploadDir       = WRITEPATH . 'uploads' . DIRECTORY_SEPARATOR . 'bukti_denda';
     }
 
@@ -158,18 +158,18 @@ class Payment extends BaseConfig
     public function methodOptions(): array
     {
         return [
-            'dana_qr'        => 'DANA (Scan QR / Sesama DANA)',
-            'dana_gopay'     => 'GoPay → DANA',
-            'dana_ovo'       => 'OVO → DANA (via CIMB Niaga)',
-            'dana_shopeepay' => 'ShopeePay → DANA',
-            'dana_linkaja'   => 'LinkAja / E-Wallet Lain → DANA',
-            'dana_bca'       => 'BCA (Virtual Account) → DANA',
-            'dana_bri'       => 'BRI (BRIVA) → DANA',
-            'dana_bni'       => 'BNI (Virtual Account) → DANA',
-            'dana_mandiri'   => 'Mandiri (Livin\' / VA) → DANA',
-            'dana_cimb'      => 'CIMB Niaga → DANA',
-            'dana_permata'   => 'BSI / Permata / SeaBank / Bank Lain → DANA',
-            'dana_lainnya'   => 'Bank / E-Wallet Lainnya → DANA',
+            'dana_qr'        => 'QRIS',
+            'dana_gopay'     => 'GoPay',
+            'dana_ovo'       => 'OVO',
+            'dana_shopeepay' => 'ShopeePay',
+            'dana_linkaja'   => 'LinkAja / E-Wallet Lain',
+            'dana_bca'       => 'BCA',
+            'dana_bri'       => 'BRI',
+            'dana_bni'       => 'BNI',
+            'dana_mandiri'   => 'Mandiri',
+            'dana_cimb'      => 'CIMB Niaga',
+            'dana_permata'   => 'BSI / Permata / SeaBank / Bank Lain',
+            'dana_lainnya'   => 'Bank / E-Wallet Lainnya',
         ];
     }
 }

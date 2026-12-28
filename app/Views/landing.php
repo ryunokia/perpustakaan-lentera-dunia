@@ -595,7 +595,7 @@ $langkah = [
             <?php endif; ?>
           </div>
 
-          <!-- Denda & pembayaran (QR Code DANA) -->
+          <!-- Denda & pembayaran (QRIS) -->
           <div class="lp-block" id="anggota-denda">
             <h3 class="lp-sub lp-sub--tight">Denda dan pembayaran</h3>
             <?php if (!empty($member['denda'])): ?>
@@ -609,13 +609,13 @@ $langkah = [
                       <?php if ($f['state'] === 'lunas'): ?>
                         <small>Dibayar<?= $f['metode'] !== '' ? ' via ' . esc($f['metode']) : '' ?><?= $f['dibayar'] ? ' pada ' . esc(date('d-m-Y H:i', strtotime($f['dibayar']))) : '' ?>.</small>
                       <?php elseif ($f['state'] === 'verifikasi'): ?>
-                        <small>Bukti transfer DANA sudah dikirim dan sedang menunggu verifikasi admin.</small>
+                        <small>Bukti pembayaran QRIS sudah dikirim dan sedang menunggu verifikasi admin.</small>
                       <?php elseif ($f['state'] === 'ditolak'): ?>
                         <small style="color:var(--bad);">Bukti ditolak<?= $f['catatan'] !== '' ? ': ' . esc($f['catatan']) : '' ?>. Silakan unggah ulang bukti transfer.</small>
                       <?php elseif ($f['state'] === 'gagal'): ?>
-                        <small>Transaksi sebelumnya kedaluwarsa atau gagal. Anda bisa membayar via QR Code DANA.</small>
+                        <small>Transaksi sebelumnya kedaluwarsa atau gagal. Anda bisa membayar via QRIS.</small>
                       <?php elseif ($f['state'] === 'pending'): ?>
-                        <small>Lanjutkan pembayaran melalui QR Code DANA, lalu unggah bukti transfer.</small>
+                        <small>Lanjutkan pembayaran melalui QRIS, lalu unggah bukti pembayaran.</small>
                       <?php endif; ?>
                     </div>
 
@@ -629,7 +629,7 @@ $langkah = [
                           <?= csrf_field() ?>
                           <input type="hidden" name="kembali" value="home">
                           <button class="lp-btn lp-btn--sm" type="submit">
-                            <?= $svg($ic['card'], 16) ?><?= $f['state'] === 'ditolak' ? 'Upload ulang bukti' : 'Bayar via DANA QR' ?>
+                            <?= $svg($ic['card'], 16) ?><?= $f['state'] === 'ditolak' ? 'Upload ulang bukti' : 'Bayar QRIS' ?>
                           </button>
                         </form>
                       <?php endif; ?>
@@ -647,7 +647,7 @@ $langkah = [
                 <?php endforeach; ?>
               </ul>
               <p class="lp-payinfo">
-                Pembayaran denda menggunakan <strong>QR Code DANA</strong> (<?= esc(config('Payment')->danaNumber) ?>). Scan QR, transfer sesuai nominal, lalu unggah bukti pembayaran untuk diverifikasi admin.
+                Pembayaran denda menggunakan <strong>QRIS</strong> (NMID <?= esc(config('Payment')->danaNumber) ?>). Scan QRIS dan bayar sesuai nominal, lalu unggah bukti pembayaran untuk diverifikasi admin.
               </p>
             <?php else: ?>
               <div class="lp-empty">

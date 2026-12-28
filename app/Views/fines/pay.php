@@ -14,8 +14,8 @@
 ?>
 <section class="view on">
   <div class="hero short">
-    <h1>Bayar Denda via QR Code DANA</h1>
-    <p>Scan QR Code DANA di bawah ini sesuai nominal denda, lalu unggah bukti transfer agar admin dapat memverifikasi pembayaran Anda.</p>
+    <h1>Bayar Denda via QRIS</h1>
+    <p>Scan QRIS di bawah ini sesuai nominal denda, lalu unggah bukti pembayaran agar admin dapat memverifikasi pembayaran Anda.</p>
   </div>
 
   <div class="body">
@@ -47,10 +47,10 @@
     <?php endif; ?>
 
     <div class="dana-pay-grid">
-      <!-- Kolom Kiri: QR Code DANA -->
+      <!-- Kolom Kiri: QRIS -->
       <div class="card dana-qr-card">
         <div class="dana-qr-head">
-          <span class="dana-pill">DANA • Profile QR Resmi</span>
+          <span class="dana-pill">QRIS • Pembayaran Resmi</span>
           <span class="tag <?= $isWaiting ? 'wait' : ($isRejected ? 'bad' : 'soft') ?>">
             <?= esc(\App\Models\FineModel::paymentStateLabel($state)) ?>
           </span>
@@ -58,12 +58,12 @@
 
         <div class="dana-qr-frame">
           <img src="<?= esc($payment->qrImageUrl()) ?>"
-               alt="QR Code DANA <?= esc($payment->danaNumber) ?> untuk pembayaran denda"
+               alt="QRIS <?= esc($payment->danaAccountName) ?> untuk pembayaran denda"
                class="dana-qr-img">
         </div>
 
         <div class="dana-account-box">
-          <div class="small muted">Nomor DANA Tujuan</div>
+          <div class="small muted">NMID</div>
           <div class="dana-copy-row">
             <strong class="num dana-number"><?= esc($payment->danaNumber) ?></strong>
             <button type="button" class="btn xs ghost" data-copy="<?= esc($danaRaw, 'attr') ?>" data-label="Salin Nomor">Salin Nomor</button>
@@ -74,16 +74,16 @@
         <div class="dana-steps">
           <h3>Cara Pembayaran</h3>
           <ol>
-            <li>Buka aplikasi <strong>DANA</strong> di ponsel Anda.</li>
-            <li>Ketuk menu <strong>Pay / Scan</strong>, lalu scan QR Code di atas (atau kirim ke nomor <strong><?= esc($payment->danaNumber) ?></strong>).</li>
+            <li>Buka aplikasi atau mobile banking yang mendukung <strong>QRIS</strong>.</li>
+            <li>Pilih menu <strong>Scan / Bayar</strong>, lalu scan QRIS di atas.</li>
             <li>Masukkan nominal tepat sebesar <strong><?= $rp($nominalRaw) ?></strong>.</li>
             <li>Pastikan nama penerima sesuai sebelum konfirmasi transfer.</li>
-            <li>Screenshot / simpan bukti transfer berhasil, lalu unggah pada formulir di samping.</li>
+            <li>Screenshot / simpan bukti pembayaran berhasil, lalu unggah pada formulir di samping.</li>
           </ol>
         </div>
 
         <div class="dana-download-row">
-          <a class="btn sm ghost" href="<?= esc($payment->qrImageUrl()) ?>" download="QR-DANA-Perpustakaan-Lentera-Dunia.png">
+          <a class="btn sm ghost" href="<?= esc($payment->qrImageUrl()) ?>" download="QRIS-Perpustakaan-Lentera-Dunia.png">
             Unduh Gambar QR
           </a>
           <a class="btn sm ghost" href="<?= esc($backUrl) ?>"><?= esc($backLabel) ?></a>
@@ -136,7 +136,7 @@
             <?php if (!empty($fine['bukti_pembayaran'])): ?>
               <div class="dana-proof-preview">
                 <a href="<?= site_url('fines/proof/' . (int) $fine['id']) ?>" target="_blank" rel="noopener">
-                  <img src="<?= site_url('fines/proof/' . (int) $fine['id']) ?>" alt="Bukti transfer DANA">
+                  <img src="<?= site_url('fines/proof/' . (int) $fine['id']) ?>" alt="Bukti pembayaran QRIS">
                 </a>
                 <div class="small muted">Klik gambar untuk membuka ukuran penuh.</div>
               </div>
@@ -167,7 +167,7 @@
             </div>
           <?php else: ?>
             <p class="small muted" style="margin-bottom:16px;">
-              Setelah berhasil transfer via DANA, isi nama pengirim dan unggah screenshot bukti transfer Anda.
+              Setelah berhasil membayar via QRIS, isi nama pengirim dan unggah screenshot bukti pembayaran Anda.
             </p>
 
             <form method="post" action="<?= site_url('fines/confirm/' . (int) $fine['id']) ?>" enctype="multipart/form-data" id="danaConfirmForm">
@@ -175,7 +175,7 @@
               <input type="hidden" name="kembali" value="<?= esc($kembali ?? 'fines', 'attr') ?>">
 
               <div class="f">
-                <label for="nama_pengirim">Nama Pengirim / Pemilik Akun DANA <span style="color:var(--bad);">*</span></label>
+                <label for="nama_pengirim">Nama Pengirim / Pemilik Akun <span style="color:var(--bad);">*</span></label>
                 <input type="text"
                        id="nama_pengirim"
                        name="nama_pengirim"
@@ -192,7 +192,7 @@
                        id="catatan_pembayaran"
                        name="catatan_pembayaran"
                        maxlength="255"
-                       placeholder="Contoh: ID Transaksi DANA atau kode <?= esc($orderId) ?>"
+                       placeholder="Contoh: ID transaksi QRIS atau kode <?= esc($orderId) ?>"
                        value="<?= esc(old('catatan_pembayaran', (string) ($fine['catatan_pembayaran'] ?? ''))) ?>">
               </div>
 

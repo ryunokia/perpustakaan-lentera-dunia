@@ -98,7 +98,7 @@ class FineController extends BaseController
 
         if ($catatan === '') {
             $catatan = $method === 'dana_qr'
-                ? 'Pembayaran QR Code DANA terverifikasi.'
+                ? 'Pembayaran QRIS terverifikasi.'
                 : 'Ditandai lunas oleh admin.';
         }
 
@@ -141,7 +141,7 @@ class FineController extends BaseController
 
         $catatan = trim((string) $this->request->getPost('catatan_admin'));
         if ($catatan === '') {
-            $catatan = 'Bukti transfer tidak valid atau nominal belum sesuai. Silakan unggah ulang bukti transfer DANA yang jelas.';
+            $catatan = 'Bukti pembayaran tidak valid atau nominal belum sesuai. Silakan unggah ulang bukti pembayaran QRIS yang jelas.';
         }
 
         $db = \Config\Database::connect();

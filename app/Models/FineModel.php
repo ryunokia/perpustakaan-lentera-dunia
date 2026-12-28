@@ -92,7 +92,7 @@ class FineModel extends Model
     public static function paymentMethodLabel(string $method): string
     {
         return [
-            'dana_qr'       => 'QR Code DANA',
+            'dana_qr'       => 'QRIS',
             'manual_admin'  => 'Verifikasi Admin / Tunai',
             'qris'          => 'QRIS',
             'bank_transfer' => 'Transfer Bank',

@@ -61,7 +61,7 @@ class FineController extends BaseController
         $kembali = $this->request->getGet('kembali') === 'home' ? 'home' : 'fines';
 
         return view('fines/pay', [
-            'title'   => 'Bayar Denda via QR Code DANA',
+            'title'   => 'Bayar Denda via QRIS',
             'fine'    => $fine,
             'user'    => $user,
             'payment' => $payment,
@@ -140,7 +140,7 @@ class FineController extends BaseController
         $catatan      = trim((string) $this->request->getPost('catatan_pembayaran'));
 
         if (mb_strlen($namaPengirim) < 2 || mb_strlen($namaPengirim) > 100) {
-            return redirect()->to($payUrl)->withInput()->with('error', 'Nama pengirim / akun DANA wajib diisi (2–100 karakter).');
+            return redirect()->to($payUrl)->withInput()->with('error', 'Nama pengirim wajib diisi (2–100 karakter).');
         }
 
         if (mb_strlen($catatan) > 255) {
@@ -217,7 +217,7 @@ class FineController extends BaseController
             return redirect()->to($payUrl)->withInput()->with('error', 'Konfirmasi pembayaran gagal disimpan. Silakan coba lagi.');
         }
 
-        return redirect()->to($back)->with('success', 'Bukti pembayaran DANA berhasil dikirim. Admin akan segera memverifikasi pembayaran Anda.');
+        return redirect()->to($back)->with('success', 'Bukti pembayaran QRIS berhasil dikirim. Admin akan segera memverifikasi pembayaran Anda.');
     }
 
     /**
@@ -451,13 +451,13 @@ class FineController extends BaseController
         // Status pembayaran QR Code DANA
         if ($type === 'dana_qr' || str_starts_with((string) ($fine['midtrans_order_id'] ?? ''), 'DANA-')) {
             if ($status === 'waiting_verification') {
-                return ['tipe' => 'info', 'pesan' => 'Bukti transfer DANA sudah diterima dan sedang menunggu verifikasi admin.', 'lunas' => false];
+                return ['tipe' => 'info', 'pesan' => 'Bukti pembayaran QRIS sudah diterima dan sedang menunggu verifikasi admin.', 'lunas' => false];
             }
             if ($status === 'rejected') {
                 $alasan = !empty($fine['catatan_admin']) ? ' Alasan: ' . $fine['catatan_admin'] : '';
                 return ['tipe' => 'error', 'pesan' => 'Bukti pembayaran sebelumnya ditolak.' . $alasan . ' Silakan unggah ulang bukti transfer yang valid.', 'lunas' => false];
             }
-            return ['tipe' => 'info', 'pesan' => 'Belum ada bukti transfer yang dikirim. Silakan scan QR Code DANA dan unggah bukti pembayaran.', 'lunas' => false];
+            return ['tipe' => 'info', 'pesan' => 'Belum ada bukti pembayaran yang dikirim. Silakan scan QRIS dan unggah bukti pembayaran.', 'lunas' => false];
         }
 
         if (empty($fine['midtrans_order_id'])) {
@@ -494,6 +494,6 @@ class FineController extends BaseController
             return ['tipe' => 'info', 'pesan' => 'Pembayaran masih menunggu konfirmasi.', 'lunas' => false];
         }
 
-        return ['tipe' => 'error', 'pesan' => 'Pembayaran tidak berhasil (status: ' . $status . '). Anda bisa membayar lagi via QR Code DANA.', 'lunas' => false];
+        return ['tipe' => 'error', 'pesan' => 'Pembayaran tidak berhasil (status: ' . $status . '). Anda bisa membayar lagi via QRIS.', 'lunas' => false];
     }
 }

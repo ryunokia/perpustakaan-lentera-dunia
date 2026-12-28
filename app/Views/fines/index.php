@@ -17,7 +17,7 @@
 <section class="view on">
   <div class="hero short">
     <h1>Denda Saya</h1>
-    <p>Bayar denda keterlambatan dengan mudah menggunakan QR Code DANA resmi perpustakaan (<strong><?= esc($payment->danaNumber) ?></strong>).</p>
+    <p>Bayar denda keterlambatan dengan mudah menggunakan QRIS resmi perpustakaan (<strong>NMID <?= esc($payment->danaNumber) ?></strong>).</p>
   </div>
 
   <div class="body">
@@ -93,7 +93,7 @@
                       <form method="post" action="<?= site_url('fines/pay/' . (int) $fine['id']) ?>">
                         <?= csrf_field() ?>
                         <button class="btn xs" type="submit">
-                          <?= $state === 'ditolak' ? 'Bayar / Upload Ulang' : 'Bayar via DANA QR' ?>
+                          <?= $state === 'ditolak' ? 'Bayar / Upload Ulang' : 'Bayar QRIS' ?>
                         </button>
                       </form>
                     <?php endif; ?>
@@ -110,7 +110,7 @@
       </div>
     </div>
     <p class="small muted" style="margin-top: 12px;">
-      Setelah scan QR Code DANA dan mengunggah bukti transfer, admin perpustakaan akan memverifikasi pembayaran hingga status berubah menjadi <strong>Lunas</strong>.
+      Setelah scan QRIS dan mengunggah bukti pembayaran, admin perpustakaan akan memverifikasi pembayaran hingga status berubah menjadi <strong>Lunas</strong>.
     </p>
   </div>
 </section>
