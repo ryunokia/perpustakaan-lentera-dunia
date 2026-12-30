@@ -87,21 +87,25 @@ $services = [
         'judul' => 'Katalog online (OPAC)',
         'isi'   => 'Cari buku berdasarkan judul, pengarang, kode, atau kategori, lengkap dengan status stok yang selalu diperbarui.',
         'ikon'  => '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+        'target'=> '#koleksi',
     ],
     [
         'judul' => 'Peminjaman buku online',
         'isi'   => 'Ajukan peminjaman dari akun anggota. Pustakawan memverifikasi pengajuan, lalu stok berkurang otomatis.',
         'ikon'  => '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+        'target'=> $isLoggedIn ? site_url('loans') : site_url('login'),
     ],
     [
         'judul' => 'Ruang baca yang nyaman',
         'isi'   => 'Tempat membaca dan mengerjakan tugas di kampus. Jam layanan tercantum di bagian kontak.',
         'ikon'  => '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+        'target'=> '#kontak',
     ],
     [
         'judul' => 'Keanggotaan digital',
         'isi'   => 'Satu akun NIM untuk mengajukan pinjaman, memperpanjang, dan membayar denda online. Batas pinjam menyesuaikan jenis anggota.',
         'ikon'  => '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+        'target'=> $isLoggedIn ? '#anggota' : site_url('login'),
     ],
 ];
 
@@ -257,10 +261,26 @@ $langkah = [
         </div>
 
         <dl class="lp-stats">
-          <div class="lp-stat"><dt>Judul buku</dt><dd class="num"><?= $nf($stats['buku'] ?? 0) ?></dd></div>
-          <div class="lp-stat"><dt>Koleksi referensi</dt><dd class="num"><?= $nf($stats['referensi'] ?? 0) ?></dd></div>
-          <div class="lp-stat"><dt>Skripsi dan tesis</dt><dd class="num"><?= $nf($stats['tugas_akhir'] ?? 0) ?></dd></div>
-          <div class="lp-stat"><dt>Anggota terdaftar</dt><dd class="num"><?= $nf($stats['anggota'] ?? 0) ?></dd></div>
+          <div class="lp-stat">
+            <span class="lp-stat__icon" aria-hidden="true">&#128218;</span>
+            <dt>Judul buku</dt>
+            <dd class="num" data-count="<?= (int) ($stats['buku'] ?? 0) ?>">0</dd>
+          </div>
+          <div class="lp-stat">
+            <span class="lp-stat__icon" aria-hidden="true">&#128214;</span>
+            <dt>Koleksi referensi</dt>
+            <dd class="num" data-count="<?= (int) ($stats['referensi'] ?? 0) ?>">0</dd>
+          </div>
+          <div class="lp-stat">
+            <span class="lp-stat__icon" aria-hidden="true">&#127891;</span>
+            <dt>Skripsi dan tesis</dt>
+            <dd class="num" data-count="<?= (int) ($stats['tugas_akhir'] ?? 0) ?>">0</dd>
+          </div>
+          <div class="lp-stat">
+            <span class="lp-stat__icon" aria-hidden="true">&#128101;</span>
+            <dt>Anggota terdaftar</dt>
+            <dd class="num" data-count="<?= (int) ($stats['anggota'] ?? 0) ?>">0</dd>
+          </div>
         </dl>
       </div>
     </section>
@@ -276,11 +296,14 @@ $langkah = [
         <ul class="lp-services">
           <?php foreach ($services as $svc): ?>
             <li>
-              <span class="lp-ico" aria-hidden="true"><?= $svg($svc['ikon'], 22) ?></span>
-              <div>
-                <h3><?= esc($svc['judul']) ?></h3>
-                <p><?= esc($svc['isi']) ?></p>
-              </div>
+              <a class="lp-service-card" href="<?= esc($svc['target']) ?>">
+                <span class="lp-ico" aria-hidden="true"><?= $svg($svc['ikon'], 22) ?></span>
+                <span class="lp-service-card__copy">
+                  <strong><?= esc($svc['judul']) ?></strong>
+                  <span><?= esc($svc['isi']) ?></span>
+                </span>
+                <span class="lp-service-card__arrow" aria-hidden="true">&rarr;</span>
+              </a>
             </li>
           <?php endforeach; ?>
         </ul>
@@ -288,7 +311,7 @@ $langkah = [
         <h3 class="lp-sub">Alur peminjaman buku</h3>
         <ol class="lp-steps">
           <?php foreach ($langkah as [$judulLangkah, $isiLangkah]): ?>
-            <li>
+            <li tabindex="0">
               <div>
                 <h4><?= esc($judulLangkah) ?></h4>
                 <p><?= esc($isiLangkah) ?></p>
@@ -509,46 +532,22 @@ $langkah = [
           </div>
 
           <nav class="lp-quick" aria-label="Menu cepat area anggota">
-            <div class="lp-quick__stack">
-              <a href="#koleksi">
-                <?= $svg($ic['search'], 18) ?>
-                <span><strong>Cari buku</strong><small>Telusuri katalog OPAC</small></span>
-              </a>
-              <a href="#anggota-pinjaman" class="lp-quick__sub">
-                <?= $svg($ic['book'], 18) ?>
-                <span><strong>Batas peminjaman</strong><small><?= $terpakai ?> / <?= $kuota ?> buku digunakan</small></span>
-              </a>
-            </div>
-            <div class="lp-quick__stack">
-              <a href="#anggota-pinjaman">
-                <?= $svg($ic['book'], 18) ?>
-                <span><strong>Pinjaman saya</strong><small><?= count($member['aktif']) ?> buku aktif</small></span>
-              </a>
-              <a href="#anggota-pinjaman" class="lp-quick__sub">
-                <?= $svg($ic['history'], 18) ?>
-                <span><strong>Masa pinjam</strong><small><?= (int) $ar['masa_pinjam_hari'] ?> hari per peminjaman</small></span>
-              </a>
-            </div>
-            <div class="lp-quick__stack">
-              <a href="#anggota-denda">
-                <?= $svg($ic['card'], 18) ?>
-                <span><strong>Denda & pembayaran</strong><small><?= $rp($member['total_denda']) ?> belum dibayar</small></span>
-              </a>
-              <a href="#anggota-pinjaman" class="lp-quick__sub">
-                <?= $svg($ic['refresh'], 18) ?>
-                <span><strong>Perpanjangan</strong><small><?= !empty($ar['bisa_perpanjang']) ? 'Tersedia maksimal 1 kali' : 'Tidak dapat diperpanjang' ?></small></span>
-              </a>
-            </div>
-            <div class="lp-quick__stack">
-              <a href="#anggota-riwayat">
-                <?= $svg($ic['history'], 18) ?>
-                <span><strong>Riwayat</strong><small>Aktivitas peminjaman</small></span>
-              </a>
-              <a href="#anggota-denda" class="lp-quick__sub">
-                <?= $svg($ic['alert'], 18) ?>
-                <span><strong>Ketentuan denda</strong><small><?= $rp($tarifDenda) ?> per hari per eksemplar</small></span>
-              </a>
-            </div>
+            <a href="#koleksi">
+              <?= $svg($ic['search'], 18) ?>
+              <span><strong>Cari buku</strong><small>Telusuri katalog OPAC</small></span>
+            </a>
+            <a href="#anggota-pinjaman">
+              <?= $svg($ic['book'], 18) ?>
+              <span><strong>Pinjaman saya</strong><small><?= count($member['aktif']) ?> buku aktif</small></span>
+            </a>
+            <a href="#anggota-denda">
+              <?= $svg($ic['card'], 18) ?>
+              <span><strong>Denda & pembayaran</strong><small><?= $rp($member['total_denda']) ?> belum dibayar</small></span>
+            </a>
+            <a href="#anggota-riwayat">
+              <?= $svg($ic['history'], 18) ?>
+              <span><strong>Riwayat</strong><small>Aktivitas peminjaman</small></span>
+            </a>
           </nav>
 
           <?php if ($member['terlambat'] > 0): ?>
@@ -839,34 +838,85 @@ $langkah = [
 
   </main>
 
-  <div class="lp-a11y">
-    <button type="button" class="lp-a11y__trigger" id="lpA11yTrigger" aria-expanded="false" aria-controls="lpA11yPanel" aria-label="Buka menu aksesibilitas">
-      <?= $svg($ic['accessibility'], 26) ?>
-    </button>
-    <section class="lp-a11y__panel" id="lpA11yPanel" aria-label="Pengaturan aksesibilitas" hidden>
-      <div class="lp-a11y__head">
-        <div>
-          <strong>Aksesibilitas</strong>
-          <small>Sesuaikan tampilan untuk kenyamanan Anda</small>
+  <div class="lp-floating-actions" aria-label="Tindakan cepat">
+    <div class="lp-a11y">
+      <button type="button" class="lp-a11y__trigger" id="lpA11yTrigger" aria-expanded="false" aria-controls="lpA11yPanel" aria-label="Buka menu aksesibilitas">
+        <?= $svg($ic['accessibility'], 26) ?>
+      </button>
+      <section class="lp-a11y__panel" id="lpA11yPanel" aria-label="Pengaturan aksesibilitas" hidden>
+        <div class="lp-a11y__head">
+          <strong>Accessibility Menu (CTRL + U)</strong>
+          <button type="button" class="lp-a11y__close" id="lpA11yClose" aria-label="Tutup pengaturan aksesibilitas"><?= $svg($ic['x'], 18) ?></button>
         </div>
-        <button type="button" class="lp-a11y__close" id="lpA11yClose" aria-label="Tutup pengaturan aksesibilitas"><?= $svg($ic['x'], 18) ?></button>
-      </div>
-      <div class="lp-a11y__options">
-        <button type="button" data-a11y="contrast" aria-pressed="false">
-          <span>Kontras tinggi</span><small>Memperjelas teks dan batas elemen</small>
-        </button>
-        <button type="button" data-a11y="large" aria-pressed="false">
-          <span>Perbesar teks</span><small>Meningkatkan ukuran teks sebesar 15%</small>
-        </button>
-        <button type="button" data-a11y="links" aria-pressed="false">
-          <span>Sorot tautan</span><small>Memberi garis pada semua tautan</small>
-        </button>
-        <button type="button" data-a11y="motion" aria-pressed="false">
-          <span>Kurangi gerakan</span><small>Mematikan animasi dan efek scroll halus</small>
-        </button>
-      </div>
-      <button type="button" class="lp-a11y__reset" id="lpA11yReset">Reset pengaturan</button>
-    </section>
+        <div class="lp-a11y__body">
+          <button type="button" class="lp-a11y__guide" id="lpA11yGuide">
+            <span class="lp-a11y__guide-icon">&#9654;</span>
+            <strong>How UserWay Works</strong>
+          </button>
+          <div class="lp-a11y__guide-pop" id="lpA11yGuidePop" hidden>
+            <strong>Cara memakai menu</strong>
+            <p>Pilih pengaturan yang Anda butuhkan, lalu tekan lagi untuk menonaktifkannya. Pengaturan tersimpan otomatis dan dapat dikembalikan dengan tombol reset.</p>
+          </div>
+
+          <div class="lp-a11y__widget-row">
+            <strong>Oversized Widget</strong>
+            <button type="button" class="lp-a11y__switch" data-a11y="oversized" aria-label="Ubah ukuran widget" aria-pressed="false"><span></span></button>
+          </div>
+
+          <div class="lp-a11y__options">
+            <button type="button" data-a11y="contrast" aria-pressed="false"><span class="lp-a11y__icon" aria-hidden="true">&#9680;</span><strong>Contrast +</strong></button>
+            <button type="button" data-a11y="links" aria-pressed="false"><span class="lp-a11y__icon" aria-hidden="true">&#128279;</span><strong>Highlight Links</strong></button>
+            <button type="button" data-a11y="large" aria-pressed="false"><span class="lp-a11y__icon lp-a11y__icon--text" aria-hidden="true">TT</span><strong>Bigger Text</strong></button>
+            <button type="button" data-a11y="spacing" aria-pressed="false"><span class="lp-a11y__icon" aria-hidden="true">&#8596;</span><strong>Text Spacing</strong></button>
+            <button type="button" data-a11y="motion" aria-pressed="false"><span class="lp-a11y__icon lp-a11y__icon--text" aria-hidden="true">&#10074;&#10074;</span><strong>Pause Animations</strong></button>
+            <button type="button" data-a11y="images" aria-pressed="false"><span class="lp-a11y__icon lp-a11y__icon--text" aria-hidden="true">&#9635;&#215;</span><strong>Hide Images</strong></button>
+            <button type="button" data-a11y="dyslexia" aria-pressed="false"><span class="lp-a11y__icon lp-a11y__icon--text" aria-hidden="true">Df</span><strong>Dyslexia Friendly</strong></button>
+            <button type="button" data-a11y="cursor" aria-pressed="false"><span class="lp-a11y__icon" aria-hidden="true">&#8599;</span><strong>Cursor</strong></button>
+            <button type="button" data-a11y="tooltips" aria-pressed="false"><span class="lp-a11y__icon lp-a11y__icon--text" aria-hidden="true">i</span><strong>Tooltips</strong></button>
+            <button type="button" data-a11y="lineHeight" aria-pressed="false"><span class="lp-a11y__icon" aria-hidden="true">&#8597;&#9776;</span><strong>Line Height</strong></button>
+            <button type="button" data-a11y="align" aria-pressed="false"><span class="lp-a11y__icon" aria-hidden="true">&#9776;</span><strong>Text Align</strong></button>
+            <button type="button" data-a11y="saturation" aria-pressed="false"><span class="lp-a11y__icon" aria-hidden="true">&#9681;</span><strong>Saturation</strong></button>
+          </div>
+
+          <button type="button" class="lp-a11y__reset" id="lpA11yReset"><span aria-hidden="true">&#8635;</span>Reset All Accessibility Settings</button>
+
+          <button type="button" class="lp-a11y__position-toggle" id="lpA11yPositionToggle" aria-expanded="false">
+            <span class="lp-a11y__gear" aria-hidden="true">&#9881;</span>
+            Move/Hide Accessibility Widget
+            <span class="lp-a11y__chevron" aria-hidden="true">&#9660;</span>
+          </button>
+
+          <div class="lp-a11y__position" id="lpA11yPosition" hidden>
+            <label><span>Left</span><input type="radio" name="a11y-position" value="left"></label>
+            <label><span>Right</span><input type="radio" name="a11y-position" value="right" checked></label>
+            <label><span>Hide</span><input type="radio" name="a11y-position" value="hide"></label>
+          </div>
+
+          <section class="lp-a11y__hide-dialog" id="lpA11yHideDialog" aria-label="Opsi sembunyikan widget" hidden>
+            <div class="lp-a11y__hide-head">
+              <strong>Hide</strong>
+              <button type="button" id="lpA11yHideX" aria-label="Tutup opsi sembunyikan">&#10005;</button>
+            </div>
+            <div class="lp-a11y__hide-body">
+              <h3>Hide for</h3>
+              <label><span>The current session</span><input type="radio" name="a11y-hide-duration" value="session" checked></label>
+              <label><span>One day</span><input type="radio" name="a11y-hide-duration" value="day"></label>
+              <label><span>One week</span><input type="radio" name="a11y-hide-duration" value="week"></label>
+              <label><span>One month</span><input type="radio" name="a11y-hide-duration" value="month"></label>
+              <label><span>Indefinitely</span><input type="radio" name="a11y-hide-duration" value="forever"></label>
+              <div class="lp-a11y__hide-actions">
+                <button type="button" class="lp-a11y__hide-cancel" id="lpA11yHideCancel">Cancel</button>
+                <button type="button" class="lp-a11y__hide-confirm" id="lpA11yHideConfirm">Hide Widget</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+    </div>
+
+    <button type="button" class="lp-scroll-top" id="lpScrollTop" aria-label="Kembali ke atas" title="Kembali ke atas" hidden>
+      <?= $svg('<polyline points="18 15 12 9 6 15"/>', 26) ?>
+    </button>
   </div>
 
   <script src="<?= base_url('assets/js/landing.js') ?>"></script>

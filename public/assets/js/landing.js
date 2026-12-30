@@ -168,6 +168,45 @@
   window.addEventListener('load', update);
   update();
 
+  /* ---------- Animasi statistik Tentang perpustakaan ---------- */
+  var statNumbers = [].slice.call(document.querySelectorAll('.lp-stat dd[data-count]'));
+  if (statNumbers.length) {
+    function animateNumber(element) {
+      if (element.dataset.animated === 'true') return;
+      element.dataset.animated = 'true';
+
+      var target = parseInt(element.getAttribute('data-count') || '0', 10);
+      if (reduce || target === 0) {
+        element.textContent = target.toLocaleString('id-ID');
+        return;
+      }
+
+      var started = performance.now();
+      var duration = 900;
+      function frame(now) {
+        var progress = Math.min((now - started) / duration, 1);
+        var eased = 1 - Math.pow(1 - progress, 3);
+        element.textContent = Math.round(target * eased).toLocaleString('id-ID');
+        if (progress < 1) window.requestAnimationFrame(frame);
+      }
+      window.requestAnimationFrame(frame);
+    }
+
+    if ('IntersectionObserver' in window) {
+      var statsObserver = new IntersectionObserver(function (entries, observer) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          statNumbers.forEach(animateNumber);
+          observer.disconnect();
+        });
+      }, { threshold: 0.35 });
+      var statsGrid = document.querySelector('.lp-stats');
+      if (statsGrid) statsObserver.observe(statsGrid);
+    } else {
+      statNumbers.forEach(animateNumber);
+    }
+  }
+
   /* ---------- Menu aksesibilitas ---------- */
   var a11yTrigger = document.getElementById('lpA11yTrigger');
   var a11yPanel = document.getElementById('lpA11yPanel');
@@ -190,12 +229,27 @@
   }
 
   function applyA11y(settings) {
-    ['contrast', 'large', 'links', 'motion'].forEach(function (name) {
+    ['contrast', 'large', 'links', 'motion', 'spacing', 'oversized', 'images', 'dyslexia', 'cursor', 'tooltips', 'lineHeight', 'align', 'saturation'].forEach(function (name) {
       var enabled = settings[name] === true;
       a11yRoot.classList.toggle('lp-a11y-' + name, enabled);
       var button = document.querySelector('[data-a11y="' + name + '"]');
       if (button) button.setAttribute('aria-pressed', enabled ? 'true' : 'false');
     });
+
+    ['left', 'right'].forEach(function (position) {
+      a11yRoot.classList.toggle('lp-a11y-' + position, settings.position === position);
+    });
+
+    var positionInput = document.querySelector('input[name="a11y-position"][value="' + (settings.position || 'right') + '"]');
+    if (positionInput) positionInput.checked = true;
+
+    var hidden = false;
+    try {
+      if (sessionStorage.getItem('lpA11yHiddenSession') === '1') hidden = true;
+      var until = parseInt(localStorage.getItem('lpA11yHiddenUntil') || '0', 10);
+      if (until === -1 || (until > 0 && Date.now() < until)) hidden = true;
+    } catch (err) {}
+    a11yRoot.classList.toggle('lp-a11y-hidden', hidden);
   }
 
   var a11ySettings = readA11y();
@@ -205,7 +259,12 @@
     function setA11yOpen(open) {
       a11yPanel.hidden = !open;
       a11yTrigger.setAttribute('aria-expanded', open ? 'true' : 'false');
-      if (open) a11yPanel.querySelector('[data-a11y]').focus();
+      if (open) {
+        a11yPanel.scrollTop = 0;
+        var a11yBody = a11yPanel.querySelector('.lp-a11y__body');
+        if (a11yBody) a11yBody.scrollTop = 0;
+        if (a11yClose) a11yClose.focus();
+      }
     }
 
     a11yTrigger.addEventListener('click', function () {
@@ -227,15 +286,132 @@
 
     if (a11yReset) a11yReset.addEventListener('click', function () {
       a11ySettings = {};
+      a11ySettings.position = 'right';
+      a11yRoot.classList.remove('lp-a11y-hidden');
+      try { localStorage.removeItem('lpA11yHiddenUntil'); sessionStorage.removeItem('lpA11yHiddenSession'); } catch (err) {}
       applyA11y(a11ySettings);
       saveA11y(a11ySettings);
     });
 
+    var a11yGuide = document.getElementById('lpA11yGuide');
+    var a11yGuidePop = document.getElementById('lpA11yGuidePop');
+    if (a11yGuide && a11yGuidePop) {
+      a11yGuide.addEventListener('click', function () {
+        a11yGuidePop.hidden = !a11yGuidePop.hidden;
+      });
+    }
+
+    var positionToggle = document.getElementById('lpA11yPositionToggle');
+    var positionPanel = document.getElementById('lpA11yPosition');
+    if (positionToggle && positionPanel) {
+      positionToggle.addEventListener('click', function () {
+        var open = positionPanel.hidden;
+        positionPanel.hidden = !open;
+        positionToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    }
+
+    [].slice.call(document.querySelectorAll('input[name="a11y-position"]')).forEach(function (input) {
+      input.addEventListener('change', function () {
+        a11ySettings.position = input.value;
+        applyA11y(a11ySettings);
+        saveA11y(a11ySettings);
+
+        if (input.value === 'hide') {
+          var hideDialog = document.getElementById('lpA11yHideDialog');
+          if (hideDialog) {
+            hideDialog.hidden = false;
+            var first = hideDialog.querySelector('input[name="a11y-hide-duration"]');
+            if (first) first.focus();
+          }
+        }
+      });
+    });
+
+    var hideDialog = document.getElementById('lpA11yHideDialog');
+    var hideCancel = document.getElementById('lpA11yHideCancel');
+    var hideX = document.getElementById('lpA11yHideX');
+    var hideConfirm = document.getElementById('lpA11yHideConfirm');
+
+    function closeHideDialog() {
+      if (hideDialog) hideDialog.hidden = true;
+      var rightInput = document.querySelector('input[name="a11y-position"][value="right"]');
+      if (rightInput) {
+        rightInput.checked = true;
+        a11ySettings.position = 'right';
+        saveA11y(a11ySettings);
+        applyA11y(a11ySettings);
+      }
+    }
+
+    if (hideCancel) hideCancel.addEventListener('click', closeHideDialog);
+    if (hideX) hideX.addEventListener('click', closeHideDialog);
+
+    if (hideConfirm) hideConfirm.addEventListener('click', function () {
+      var selected = document.querySelector('input[name="a11y-hide-duration"]:checked');
+      var duration = selected ? selected.value : 'session';
+      var oneDay = 24 * 60 * 60 * 1000;
+      try {
+        localStorage.removeItem('lpA11yHiddenUntil');
+        sessionStorage.removeItem('lpA11yHiddenSession');
+        if (duration === 'session') {
+          sessionStorage.setItem('lpA11yHiddenSession', '1');
+        } else if (duration === 'day') {
+          localStorage.setItem('lpA11yHiddenUntil', String(Date.now() + oneDay));
+        } else if (duration === 'week') {
+          localStorage.setItem('lpA11yHiddenUntil', String(Date.now() + 7 * oneDay));
+        } else if (duration === 'month') {
+          localStorage.setItem('lpA11yHiddenUntil', String(Date.now() + 30 * oneDay));
+        } else if (duration === 'forever') {
+          localStorage.setItem('lpA11yHiddenUntil', '-1');
+        }
+      } catch (err) {}
+      a11yRoot.classList.add('lp-a11y-hidden');
+      setA11yOpen(false);
+      a11ySettings.position = 'right';
+      saveA11y(a11ySettings);
+      if (hideDialog) hideDialog.hidden = true;
+    });
+
     document.addEventListener('keydown', function (event) {
+      if (event.ctrlKey && event.key.toLowerCase() === 'u') {
+        event.preventDefault();
+        setA11yOpen(a11yPanel.hidden);
+        return;
+      }
       if (event.key === 'Escape' && !a11yPanel.hidden) {
         setA11yOpen(false);
         a11yTrigger.focus();
       }
     });
+  }
+
+  /* ---------- Tombol kembali ke atas ---------- */
+  var scrollTop = document.getElementById('lpScrollTop');
+  if (scrollTop) {
+    var scrollTicking = false;
+
+    function updateScrollTop() {
+      scrollTicking = false;
+      scrollTop.hidden = window.scrollY < 300;
+    }
+
+    function onScrollTopVisibility() {
+      if (!scrollTicking) {
+        scrollTicking = true;
+        window.requestAnimationFrame(updateScrollTop);
+      }
+    }
+
+    scrollTop.addEventListener('click', function () {
+      window.scrollTo({
+        top: 0,
+        behavior: reduce ? 'auto' : 'smooth'
+      });
+    });
+
+    window.addEventListener('scroll', onScrollTopVisibility, { passive: true });
+    window.addEventListener('resize', onScrollTopVisibility);
+    updateScrollTop();
   }
 })();
