@@ -12,14 +12,14 @@
   <?php $seg = service('uri')->getSegment(1); ?>
 
   <header class="top">
-    <a class="brand" href="<?= site_url('dashboard') ?>">
+    <a class="brand" href="<?= rtrim(base_url(), '/') . '/#anggota' ?>">
       <span class="logo" aria-hidden="true">
         <img class="brand-logo" src="<?= base_url('assets/images/logo-lentera-dunia.jpeg') ?>" alt="">
       </span>
       <span class="brand-text">Perpustakaan</span>
     </a>
     <nav class="nav">
-      <a href="<?= site_url('dashboard') ?>" class="<?= $seg === 'dashboard' ? 'on' : '' ?>">Area Anggota</a>
+      <a href="<?= rtrim(base_url(), '/') . '/#anggota' ?>">Area Anggota</a>
       <a href="<?= rtrim(base_url(), '/') . '/#koleksi' ?>">Katalog OPAC</a>
       <a href="<?= site_url('loans') ?>" class="<?= $seg === 'loans' ? 'on' : '' ?>">Peminjaman</a>
     </nav>
@@ -32,9 +32,9 @@
     <aside class="sidebar">
       <strong style="font-size: 16px; padding: 0 14px;">Area Anggota</strong>
       <nav class="side-menu">
-        <a href="<?= site_url('dashboard') ?>" class="<?= $seg === 'dashboard' ? 'on' : '' ?>">Ringkasan</a>
         <a href="<?= site_url('loans') ?>" class="<?= $seg === 'loans' ? 'on' : '' ?>">Peminjaman</a>
         <a href="<?= site_url('fines') ?>" class="<?= $seg === 'fines' ? 'on' : '' ?>">Denda</a>
+        <a href="<?= rtrim(base_url(), '/') . '/#anggota' ?>">Kembali</a>
       </nav>
     </aside>
 

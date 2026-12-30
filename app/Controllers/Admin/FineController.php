@@ -75,7 +75,7 @@ class FineController extends BaseController
     }
 
     /**
-     * Admin memverifikasi bukti pembayaran DANA (atau menandai lunas secara manual).
+     * Admin memverifikasi bukti pembayaran QRIS (atau menandai lunas secara manual).
      */
     public function approve(int $id)
     {
@@ -92,12 +92,12 @@ class FineController extends BaseController
 
         $now     = date('Y-m-d H:i:s');
         $catatan = trim((string) $this->request->getPost('catatan_admin'));
-        $method  = !empty($fine['bukti_pembayaran']) || ($fine['midtrans_payment_type'] ?? '') === 'dana_qr'
-            ? 'dana_qr'
+        $method  = !empty($fine['bukti_pembayaran']) || in_array($fine['midtrans_payment_type'] ?? '', ['dana_qr', 'qris_qr'], true)
+            ? 'qris_qr'
             : 'manual_admin';
 
         if ($catatan === '') {
-            $catatan = $method === 'dana_qr'
+            $catatan = $method === 'qris_qr'
                 ? 'Pembayaran QRIS terverifikasi.'
                 : 'Ditandai lunas oleh admin.';
         }
@@ -124,7 +124,7 @@ class FineController extends BaseController
     }
 
     /**
-     * Admin menolak bukti pembayaran DANA yang tidak valid/belum sesuai.
+     * Admin menolak bukti pembayaran QRIS yang tidak valid/belum sesuai.
      */
     public function reject(int $id)
     {
@@ -155,6 +155,6 @@ class FineController extends BaseController
                 'diverifikasi_pada'           => date('Y-m-d H:i:s'),
             ]);
 
-        return redirect()->to('/admin/fines')->with('success', 'Bukti pembayaran ditolak. Anggota dapat mengunggah ulang bukti transfer.');
+        return redirect()->to('/admin/fines')->with('success', 'Bukti pembayaran ditolak. Anggota dapat mengunggah ulang bukti pembayaran QRIS.');
     }
 }

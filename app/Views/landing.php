@@ -31,8 +31,11 @@ $ic = [
     'alert'   => '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
     'info'    => '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
     'card'    => '<rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/>',
+    'book'    => '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5z"/><path d="M4 6.5v13A2.5 2.5 0 0 0 6.5 22H20"/>',
+    'history' => '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>',
     'refresh' => '<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>',
-    'up'      => '<polyline points="18 15 12 9 6 15"/>',
+    'up'      => '<polyline points="7 11 12 6 17 11"/><polyline points="7 17 12 12 17 17"/>',
+    'accessibility' => '<circle cx="12" cy="4" r="2"/><path d="M6 7h12"/><path d="M12 7v5"/><path d="M8.5 20l3.5-8 3.5 8"/><path d="M8 12l4 2 4-2"/>',
 ];
 $svg = static fn (string $inner, int $s = 18): string =>
     '<svg width="' . $s . '" height="' . $s . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $inner . '</svg>';
@@ -480,10 +483,11 @@ $langkah = [
           ?>
           <div class="lp-head lp-head--row">
             <div>
-              <h2 id="anggotaTitle">Area anggota</h2>
-              <p>Pantau pinjaman, jatuh tempo, dan bayar denda tanpa pindah halaman.</p>
+              <span class="lp-eyebrow">Dashboard anggota</span>
+              <h2 id="anggotaTitle">Halo, <?= esc($member['nama']) ?>!</h2>
+              <p>Pantau aktivitas perpustakaan, kelola pinjaman, dan lihat status denda dari satu tempat.</p>
             </div>
-            <a class="lp-link" href="<?= site_url('dashboard') ?>">Buka Area Anggota lengkap</a>
+            <a class="lp-btn lp-btn--sm" href="#koleksi"><?= $svg($ic['search'], 16) ?>Cari buku</a>
           </div>
 
           <div class="lp-me">
@@ -504,6 +508,49 @@ $langkah = [
             </div>
           </div>
 
+          <nav class="lp-quick" aria-label="Menu cepat area anggota">
+            <div class="lp-quick__stack">
+              <a href="#koleksi">
+                <?= $svg($ic['search'], 18) ?>
+                <span><strong>Cari buku</strong><small>Telusuri katalog OPAC</small></span>
+              </a>
+              <a href="#anggota-pinjaman" class="lp-quick__sub">
+                <?= $svg($ic['book'], 18) ?>
+                <span><strong>Batas peminjaman</strong><small><?= $terpakai ?> / <?= $kuota ?> buku digunakan</small></span>
+              </a>
+            </div>
+            <div class="lp-quick__stack">
+              <a href="#anggota-pinjaman">
+                <?= $svg($ic['book'], 18) ?>
+                <span><strong>Pinjaman saya</strong><small><?= count($member['aktif']) ?> buku aktif</small></span>
+              </a>
+              <a href="#anggota-pinjaman" class="lp-quick__sub">
+                <?= $svg($ic['history'], 18) ?>
+                <span><strong>Masa pinjam</strong><small><?= (int) $ar['masa_pinjam_hari'] ?> hari per peminjaman</small></span>
+              </a>
+            </div>
+            <div class="lp-quick__stack">
+              <a href="#anggota-denda">
+                <?= $svg($ic['card'], 18) ?>
+                <span><strong>Denda & pembayaran</strong><small><?= $rp($member['total_denda']) ?> belum dibayar</small></span>
+              </a>
+              <a href="#anggota-pinjaman" class="lp-quick__sub">
+                <?= $svg($ic['refresh'], 18) ?>
+                <span><strong>Perpanjangan</strong><small><?= !empty($ar['bisa_perpanjang']) ? 'Tersedia maksimal 1 kali' : 'Tidak dapat diperpanjang' ?></small></span>
+              </a>
+            </div>
+            <div class="lp-quick__stack">
+              <a href="#anggota-riwayat">
+                <?= $svg($ic['history'], 18) ?>
+                <span><strong>Riwayat</strong><small>Aktivitas peminjaman</small></span>
+              </a>
+              <a href="#anggota-denda" class="lp-quick__sub">
+                <?= $svg($ic['alert'], 18) ?>
+                <span><strong>Ketentuan denda</strong><small><?= $rp($tarifDenda) ?> per hari per eksemplar</small></span>
+              </a>
+            </div>
+          </nav>
+
           <?php if ($member['terlambat'] > 0): ?>
             <p class="lp-alert lp-alert--bad" role="alert">
               <?= (int) $member['terlambat'] ?> pinjaman sudah melewati jatuh tempo. Denda berjalan <?= $rp($tarifDenda) ?> per hari per eksemplar.
@@ -513,7 +560,7 @@ $langkah = [
           <?php if ($member['notifikasi'] > 0): ?>
             <p class="lp-alert lp-alert--ok" role="status">
               Ada <?= (int) $member['notifikasi'] ?> pembaruan pada pengajuan peminjaman Anda.
-              <a href="<?= site_url('dashboard') ?>">Lihat di Area Anggota</a>.
+              <a href="#anggota-pinjaman">Lihat pengajuan pinjaman</a>.
             </p>
           <?php endif; ?>
 
@@ -521,6 +568,10 @@ $langkah = [
             <li>
               <span class="lp-tile__val num"><?= count($member['aktif']) ?> / <?= $kuota ?></span>
               <span class="lp-tile__label">Pinjaman aktif</span>
+            </li>
+            <li>
+              <span class="lp-tile__val num"><?= count($member['menunggu_list']) ?></span>
+              <span class="lp-tile__label">Menunggu persetujuan</span>
             </li>
             <li class="<?= $member['terlambat'] > 0 ? 'is-bad' : '' ?>">
               <span class="lp-tile__val num"><?= esc($tgl($member['terdekat'])) ?></span>
@@ -543,8 +594,11 @@ $langkah = [
 
           <!-- Pinjaman aktif -->
           <div class="lp-block" id="anggota-pinjaman">
-            <h3 class="lp-sub lp-sub--tight">Pinjaman aktif</h3>
-            <?php if (!empty($member['aktif']) || !empty($member['menunggu_list'])): ?>
+            <div class="lp-subhead">
+              <h3 class="lp-sub lp-sub--tight">Pinjaman aktif</h3>
+              <span class="lp-muted"><?= count($member['aktif']) ?> buku aktif</span>
+            </div>
+            <?php if (!empty($member['aktif'])): ?>
               <ul class="lp-loans">
                 <?php foreach ($member['aktif'] as $loan): ?>
                   <li class="lp-loan <?= $loan['terlambat'] ? 'is-late' : '' ?>">
@@ -574,7 +628,21 @@ $langkah = [
                     </div>
                   </li>
                 <?php endforeach; ?>
+              </ul>
+            <?php else: ?>
+              <div class="lp-empty">
+                <p><strong>Belum ada pinjaman aktif.</strong></p>
+                <p>Cari buku di katalog, lalu klik Pinjam untuk mengajukan peminjaman.</p>
+                <a class="lp-btn lp-btn--sm" href="#koleksi">Cari buku</a>
+              </div>
+            <?php endif; ?>
 
+            <div class="lp-subhead lp-subhead--section">
+              <h3 class="lp-sub lp-sub--tight">Menunggu persetujuan</h3>
+              <span class="lp-muted"><?= count($member['menunggu_list']) ?> pengajuan</span>
+            </div>
+            <?php if (!empty($member['menunggu_list'])): ?>
+              <ul class="lp-loans">
                 <?php foreach ($member['menunggu_list'] as $loan): ?>
                   <li class="lp-loan is-wait">
                     <div class="lp-loan__body">
@@ -587,10 +655,41 @@ $langkah = [
                 <?php endforeach; ?>
               </ul>
             <?php else: ?>
-              <div class="lp-empty">
-                <p><strong>Belum ada pinjaman aktif.</strong></p>
-                <p>Cari buku di katalog, lalu klik Pinjam untuk mengajukan peminjaman.</p>
-                <a class="lp-btn lp-btn--sm" href="#koleksi">Cari buku</a>
+              <div class="lp-empty lp-empty--compact">
+                <p><strong>Tidak ada pengajuan yang menunggu.</strong></p>
+              </div>
+            <?php endif; ?>
+          </div>
+
+          <!-- Riwayat peminjaman -->
+          <div class="lp-block" id="anggota-riwayat">
+            <div class="lp-subhead">
+              <h3 class="lp-sub lp-sub--tight">Riwayat peminjaman</h3>
+              <span class="lp-muted">Aktivitas terbaru</span>
+            </div>
+            <?php if (!empty($member['riwayat'])): ?>
+              <ul class="lp-history">
+                <?php foreach ($member['riwayat'] as $loan): ?>
+                  <?php
+                    $statusRiwayat = (string) ($loan['status'] ?? '');
+                    $riwayatClass = $statusRiwayat === 'ditolak' || $statusRiwayat === 'dibatalkan'
+                      ? 'lp-tag--bad'
+                      : 'lp-tag--ok';
+                    $riwayatLabel = ucfirst(str_replace('_', ' ', $statusRiwayat));
+                  ?>
+                  <li>
+                    <div>
+                      <strong><?= esc($loan['judul_buku']) ?></strong>
+                      <small><?= esc($loan['kode_buku']) ?> · Tgl pinjam <?= esc($tgl($loan['tanggal_pinjam'])) ?></small>
+                    </div>
+                    <span class="lp-tag <?= $riwayatClass ?>"><?= esc($riwayatLabel) ?></span>
+                  </li>
+                <?php endforeach; ?>
+              </ul>
+            <?php else: ?>
+              <div class="lp-empty lp-empty--compact">
+                <p><strong>Belum ada riwayat peminjaman.</strong></p>
+                <p>Aktivitas pengembalian dan penolakan akan muncul di sini.</p>
               </div>
             <?php endif; ?>
           </div>
@@ -611,7 +710,7 @@ $langkah = [
                       <?php elseif ($f['state'] === 'verifikasi'): ?>
                         <small>Bukti pembayaran QRIS sudah dikirim dan sedang menunggu verifikasi admin.</small>
                       <?php elseif ($f['state'] === 'ditolak'): ?>
-                        <small style="color:var(--bad);">Bukti ditolak<?= $f['catatan'] !== '' ? ': ' . esc($f['catatan']) : '' ?>. Silakan unggah ulang bukti transfer.</small>
+                        <small style="color:var(--bad);">Bukti ditolak<?= $f['catatan'] !== '' ? ': ' . esc($f['catatan']) : '' ?>. Silakan unggah ulang bukti pembayaran QRIS.</small>
                       <?php elseif ($f['state'] === 'gagal'): ?>
                         <small>Transaksi sebelumnya kedaluwarsa atau gagal. Anda bisa membayar via QRIS.</small>
                       <?php elseif ($f['state'] === 'pending'): ?>
@@ -625,9 +724,8 @@ $langkah = [
                       <span class="lp-tag <?= $kelasDenda ?>"><?= esc($labelDenda) ?></span>
 
                       <?php if (in_array($f['state'], ['belum', 'ditolak', 'gagal', 'pending'], true)): ?>
-                        <form method="post" action="<?= site_url('fines/pay/' . (int) $f['id']) ?>" data-jump="anggota-denda" data-once>
+                        <form method="post" action="<?= site_url('fines/pay/' . (int) $f['id']) ?>" data-once>
                           <?= csrf_field() ?>
-                          <input type="hidden" name="kembali" value="home">
                           <button class="lp-btn lp-btn--sm" type="submit">
                             <?= $svg($ic['card'], 16) ?><?= $f['state'] === 'ditolak' ? 'Upload ulang bukti' : 'Bayar QRIS' ?>
                           </button>
@@ -635,10 +733,14 @@ $langkah = [
                       <?php endif; ?>
 
                       <?php if ($f['state'] === 'verifikasi'): ?>
-                        <a class="lp-btn lp-btn--ghost lp-btn--sm" href="<?= site_url('fines/pay/' . (int) $f['id']) ?>?kembali=home">Lihat bukti</a>
-                        <form method="post" action="<?= site_url('fines/sync/' . (int) $f['id']) ?>" data-jump="anggota-denda" data-once>
+                        <?php if (!empty($f['bukti'])): ?>
+                          <a class="lp-btn lp-btn--ghost lp-btn--sm"
+                             href="<?= site_url('fines/proof/' . (int) $f['id']) ?>"
+                             target="_blank"
+                             rel="noopener">Lihat bukti</a>
+                        <?php endif; ?>
+                        <form method="post" action="<?= site_url('fines/sync/' . (int) $f['id']) ?>" data-once>
                           <?= csrf_field() ?>
-                          <input type="hidden" name="kembali" value="home">
                           <button class="lp-btn lp-btn--ghost lp-btn--sm" type="submit"><?= $svg($ic['refresh'], 16) ?>Periksa status</button>
                         </form>
                       <?php endif; ?>
@@ -647,7 +749,7 @@ $langkah = [
                 <?php endforeach; ?>
               </ul>
               <p class="lp-payinfo">
-                Pembayaran denda menggunakan <strong>QRIS</strong> (NMID <?= esc(config('Payment')->danaNumber) ?>). Scan QRIS dan bayar sesuai nominal, lalu unggah bukti pembayaran untuk diverifikasi admin.
+                Pembayaran denda menggunakan <strong>QRIS</strong> (NMID <?= esc(config('Payment')->qrisNumber) ?>). Scan QRIS dan bayar sesuai nominal, lalu unggah bukti pembayaran untuk diverifikasi admin.
               </p>
             <?php else: ?>
               <div class="lp-empty">
@@ -657,10 +759,6 @@ $langkah = [
             <?php endif; ?>
           </div>
 
-          <p class="lp-linkrow">
-            <a class="lp-link" href="<?= site_url('loans') ?>">Semua peminjaman</a>
-            <a class="lp-link" href="<?= site_url('fines') ?>">Riwayat denda lengkap</a>
-          </p>
 
         <?php elseif ($isLoggedIn && $isAdmin): ?>
           <div class="lp-head">
@@ -674,7 +772,7 @@ $langkah = [
             <h2 id="anggotaTitle">Area anggota</h2>
             <p>Data anggota tidak ditemukan. Silakan login ulang atau hubungi pustakawan.</p>
           </div>
-          <a class="lp-btn" href="<?= site_url('dashboard') ?>">Buka Area Anggota</a>
+          <a class="lp-btn" href="#anggota">Buka Area Anggota</a>
 
         <?php else: ?>
           <div class="lp-head">
@@ -741,11 +839,34 @@ $langkah = [
 
   </main>
 
-  <div class="lp-dock" id="lpDock" aria-hidden="true">
-    <span class="lp-tipwrap">
-      <a class="lp-iconbtn lp-totop" id="lpToTop" href="#beranda" tabindex="-1" aria-label="Kembali ke atas" aria-describedby="tip-top"><?= $svg($ic['up'], 20) ?></a>
-      <?= $tip('tip-top', 'Kembali ke atas', 'left') ?>
-    </span>
+  <div class="lp-a11y">
+    <button type="button" class="lp-a11y__trigger" id="lpA11yTrigger" aria-expanded="false" aria-controls="lpA11yPanel" aria-label="Buka menu aksesibilitas">
+      <?= $svg($ic['accessibility'], 26) ?>
+    </button>
+    <section class="lp-a11y__panel" id="lpA11yPanel" aria-label="Pengaturan aksesibilitas" hidden>
+      <div class="lp-a11y__head">
+        <div>
+          <strong>Aksesibilitas</strong>
+          <small>Sesuaikan tampilan untuk kenyamanan Anda</small>
+        </div>
+        <button type="button" class="lp-a11y__close" id="lpA11yClose" aria-label="Tutup pengaturan aksesibilitas"><?= $svg($ic['x'], 18) ?></button>
+      </div>
+      <div class="lp-a11y__options">
+        <button type="button" data-a11y="contrast" aria-pressed="false">
+          <span>Kontras tinggi</span><small>Memperjelas teks dan batas elemen</small>
+        </button>
+        <button type="button" data-a11y="large" aria-pressed="false">
+          <span>Perbesar teks</span><small>Meningkatkan ukuran teks sebesar 15%</small>
+        </button>
+        <button type="button" data-a11y="links" aria-pressed="false">
+          <span>Sorot tautan</span><small>Memberi garis pada semua tautan</small>
+        </button>
+        <button type="button" data-a11y="motion" aria-pressed="false">
+          <span>Kurangi gerakan</span><small>Mematikan animasi dan efek scroll halus</small>
+        </button>
+      </div>
+      <button type="button" class="lp-a11y__reset" id="lpA11yReset">Reset pengaturan</button>
+    </section>
   </div>
 
   <script src="<?= base_url('assets/js/landing.js') ?>"></script>

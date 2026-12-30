@@ -17,7 +17,7 @@
 <section class="view on">
   <div class="hero short">
     <h1>Denda Saya</h1>
-    <p>Bayar denda keterlambatan dengan mudah menggunakan QRIS resmi perpustakaan (<strong>NMID <?= esc($payment->danaNumber) ?></strong>).</p>
+    <p>Bayar denda keterlambatan dengan mudah menggunakan QRIS resmi perpustakaan (<strong>NMID <?= esc($payment->qrisNumber) ?></strong>).</p>
   </div>
 
   <div class="body">
@@ -84,7 +84,6 @@
                       <?php endif; ?>
                     <?php elseif ($state === 'verifikasi'): ?>
                       <div class="btn-row" style="gap:6px;">
-                        <a class="btn xs ghost" href="<?= site_url('fines/pay/' . (int) $fine['id']) ?>">Detail</a>
                         <?php if (!empty($fine['bukti_pembayaran'])): ?>
                           <a class="btn xs ghost" href="<?= site_url('fines/proof/' . (int) $fine['id']) ?>" target="_blank" rel="noopener">Bukti</a>
                         <?php endif; ?>

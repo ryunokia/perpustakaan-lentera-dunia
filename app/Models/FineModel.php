@@ -93,6 +93,7 @@ class FineModel extends Model
     {
         return [
             'dana_qr'       => 'QRIS',
+            'qris_qr'       => 'QRIS',
             'manual_admin'  => 'Verifikasi Admin / Tunai',
             'qris'          => 'QRIS',
             'bank_transfer' => 'Transfer Bank',

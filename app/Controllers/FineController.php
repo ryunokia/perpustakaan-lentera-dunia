@@ -20,7 +20,7 @@ class FineController extends BaseController
     }
 
     /**
-     * Halaman pembayaran denda menggunakan QR Code DANA.
+     * Halaman pembayaran denda menggunakan QRIS.
      */
     public function checkout(int $id)
     {
@@ -37,12 +37,12 @@ class FineController extends BaseController
         }
 
         $fineModel = new FineModel();
-        if (empty($fine['midtrans_order_id']) || !str_starts_with((string) $fine['midtrans_order_id'], 'DANA-')) {
+        if (empty($fine['midtrans_order_id']) || !str_starts_with((string) $fine['midtrans_order_id'], 'QRIS-')) {
             $orderId = $this->generateOrderId($id);
             $current = (string) ($fine['midtrans_transaction_status'] ?? '');
             $data    = [
                 'midtrans_order_id'     => $orderId,
-                'midtrans_payment_type' => 'dana_qr',
+                'midtrans_payment_type' => 'qris_qr',
             ];
 
             if (!in_array($current, ['waiting_verification', 'rejected'], true)) {
@@ -58,7 +58,7 @@ class FineController extends BaseController
 
         $user    = (new UserModel())->find($userId);
         $payment = config('Payment');
-        $kembali = $this->request->getGet('kembali') === 'home' ? 'home' : 'fines';
+        $kembali = 'fines';
 
         return view('fines/pay', [
             'title'   => 'Bayar Denda via QRIS',
@@ -70,12 +70,12 @@ class FineController extends BaseController
     }
 
     /**
-     * Memulai pembayaran denda dan mengarahkan anggota ke halaman QR Code DANA.
+     * Memulai pembayaran denda dan mengarahkan anggota ke halaman QRIS.
      */
     public function pay(int $id)
     {
         $back    = $this->backUrl();
-        $kembali = $this->request->getPost('kembali') === 'home' ? 'home' : 'fines';
+        $kembali = 'fines';
         $userId  = (int) session()->get('user_id');
         $fine    = $this->findOwnFine($id, $userId);
 
@@ -87,12 +87,12 @@ class FineController extends BaseController
             return redirect()->to($back)->with('success', 'Denda ini sudah lunas.');
         }
 
-        if (empty($fine['midtrans_order_id']) || !str_starts_with((string) $fine['midtrans_order_id'], 'DANA-')) {
+        if (empty($fine['midtrans_order_id']) || !str_starts_with((string) $fine['midtrans_order_id'], 'QRIS-')) {
             $orderId = $this->generateOrderId($id);
             $current = (string) ($fine['midtrans_transaction_status'] ?? '');
             $data    = [
                 'midtrans_order_id'     => $orderId,
-                'midtrans_payment_type' => 'dana_qr',
+                'midtrans_payment_type' => 'qris_qr',
             ];
 
             if (!in_array($current, ['waiting_verification', 'rejected'], true)) {
@@ -102,24 +102,23 @@ class FineController extends BaseController
             }
 
             if (!(new FineModel())->update($id, $data)) {
-                log_message('error', 'Gagal membuat kode pembayaran DANA untuk denda ' . $id);
+                log_message('error', 'Gagal membuat kode pembayaran QRIS untuk denda ' . $id);
                 return redirect()->to($back)->with('error', 'Pembayaran belum dapat diproses. Silakan coba kembali.');
             }
         }
 
-        $query = $kembali === 'home' ? '?kembali=home' : '';
-        return redirect()->to(site_url('fines/pay/' . $id) . $query);
+        return redirect()->to(site_url('fines/pay/' . $id));
     }
 
     /**
-     * Menerima konfirmasi transfer DANA beserta bukti pembayaran dari anggota.
+     * Menerima konfirmasi pembayaran QRIS beserta bukti pembayaran dari anggota.
      */
     public function confirm(int $id)
     {
         $userId  = (int) session()->get('user_id');
-        $kembali = $this->request->getPost('kembali') === 'home' ? 'home' : 'fines';
-        $back    = $kembali === 'home' ? $this->homeUrl() : site_url('fines');
-        $payUrl  = site_url('fines/pay/' . $id) . ($kembali === 'home' ? '?kembali=home' : '');
+        $kembali = 'fines';
+        $back    = site_url('fines');
+        $payUrl  = site_url('fines/pay/' . $id);
         $fine    = $this->findOwnFine($id, $userId);
 
         if (!$fine) {
@@ -150,16 +149,16 @@ class FineController extends BaseController
         $file = $this->request->getFile('bukti_pembayaran');
         if (!$file || !$file->isValid() || $file->hasMoved()) {
             $errMsg = $file ? $file->getErrorString() : 'File tidak ditemukan.';
-            return redirect()->to($payUrl)->withInput()->with('error', 'Bukti transfer wajib diunggah (' . $errMsg . ').');
+            return redirect()->to($payUrl)->withInput()->with('error', 'Bukti pembayaran wajib diunggah (' . $errMsg . ').');
         }
 
         if ($file->getSizeByUnit('kb') > $payment->maxUploadKb) {
-            return redirect()->to($payUrl)->withInput()->with('error', 'Ukuran bukti transfer maksimal ' . ($payment->maxUploadKb / 1024) . ' MB.');
+            return redirect()->to($payUrl)->withInput()->with('error', 'Ukuran bukti pembayaran maksimal ' . ($payment->maxUploadKb / 1024) . ' MB.');
         }
 
         $mime = (string) $file->getMimeType();
         if (!in_array($mime, $payment->allowedMimeTypes, true)) {
-            return redirect()->to($payUrl)->withInput()->with('error', 'Format bukti transfer harus JPG, PNG, atau WEBP.');
+            return redirect()->to($payUrl)->withInput()->with('error', 'Format bukti pembayaran harus JPG, PNG, atau WEBP.');
         }
 
         $ext = strtolower((string) ($file->guessExtension() ?: $file->getClientExtension()));
@@ -167,19 +166,19 @@ class FineController extends BaseController
             $ext = 'jpg';
         }
         if (!in_array($ext, $payment->allowedExtensions, true)) {
-            return redirect()->to($payUrl)->withInput()->with('error', 'Ekstensi file bukti transfer tidak didukung.');
+            return redirect()->to($payUrl)->withInput()->with('error', 'Ekstensi file bukti pembayaran tidak didukung.');
         }
 
         $uploadDir = $payment->uploadDir;
         if (!is_dir($uploadDir) && !mkdir($uploadDir, 0755, true) && !is_dir($uploadDir)) {
             log_message('error', 'Gagal membuat direktori upload bukti denda: ' . $uploadDir);
-            return redirect()->to($payUrl)->withInput()->with('error', 'Folder penyimpanan bukti transfer tidak tersedia. Hubungi admin.');
+            return redirect()->to($payUrl)->withInput()->with('error', 'Folder penyimpanan bukti pembayaran tidak tersedia. Hubungi admin.');
         }
 
-        $newName = 'dana-' . $id . '-' . date('YmdHis') . '-' . bin2hex(random_bytes(4)) . '.' . $ext;
+        $newName = 'qris-' . $id . '-' . date('YmdHis') . '-' . bin2hex(random_bytes(4)) . '.' . $ext;
         if (!$file->move($uploadDir, $newName)) {
-            log_message('error', 'Gagal memindahkan file bukti transfer denda ' . $id);
-            return redirect()->to($payUrl)->withInput()->with('error', 'Bukti transfer gagal disimpan. Silakan coba lagi.');
+            log_message('error', 'Gagal memindahkan file bukti pembayaran denda ' . $id);
+            return redirect()->to($payUrl)->withInput()->with('error', 'Bukti pembayaran gagal disimpan. Silakan coba lagi.');
         }
 
         // Hapus bukti lama jika anggota mengunggah ulang setelah ditolak
@@ -191,14 +190,17 @@ class FineController extends BaseController
             }
         }
 
-        $orderId = !empty($fine['midtrans_order_id']) && str_starts_with((string) $fine['midtrans_order_id'], 'DANA-')
+        $orderId = !empty($fine['midtrans_order_id']) && (str_starts_with((string) $fine['midtrans_order_id'], 'QRIS-') || str_starts_with((string) $fine['midtrans_order_id'], 'DANA-'))
             ? (string) $fine['midtrans_order_id']
             : $this->generateOrderId($id);
+        if (str_starts_with($orderId, 'DANA-')) {
+            $orderId = 'QRIS-' . substr($orderId, 5);
+        }
 
         $updateData = [
             'midtrans_order_id'           => $orderId,
             'midtrans_transaction_status' => 'waiting_verification',
-            'midtrans_payment_type'       => 'dana_qr',
+            'midtrans_payment_type'       => 'qris_qr',
             'midtrans_snap_token'         => null,
             'midtrans_redirect_url'       => null,
             'bukti_pembayaran'            => $newName,
@@ -213,7 +215,7 @@ class FineController extends BaseController
         $fineModel = new FineModel();
         if (!$fineModel->update($id, $updateData)) {
             @unlink($uploadDir . DIRECTORY_SEPARATOR . $newName);
-            log_message('error', 'Gagal menyimpan konfirmasi DANA denda ' . $id . ': ' . json_encode($fineModel->errors()));
+            log_message('error', 'Gagal menyimpan konfirmasi QRIS denda ' . $id . ': ' . json_encode($fineModel->errors()));
             return redirect()->to($payUrl)->withInput()->with('error', 'Konfirmasi pembayaran gagal disimpan. Silakan coba lagi.');
         }
 
@@ -254,7 +256,7 @@ class FineController extends BaseController
     }
 
     /**
-     * Tombol "Periksa status": memeriksa status pembayaran DANA QR (database)
+     * Tombol "Periksa status": memeriksa status pembayaran QRIS (database)
      * atau fallback ke Midtrans bila transaksi lama berasal dari Midtrans.
      */
     public function sync(int $id)
@@ -369,22 +371,22 @@ class FineController extends BaseController
 
     private function generateOrderId(int $fineId): string
     {
-        return 'DANA-' . $fineId . '-' . date('YmdHis') . '-' . strtoupper(bin2hex(random_bytes(2)));
+        return 'QRIS-' . $fineId . '-' . date('YmdHis') . '-' . strtoupper(bin2hex(random_bytes(2)));
     }
 
     private function backUrl(): string
     {
-        return $this->request->getPost('kembali') === 'home' ? $this->homeUrl() : '/fines';
+        return site_url('fines');
     }
 
     private function backUrlFromQuery(): string
     {
-        return $this->request->getGet('kembali') === 'home' ? $this->homeUrl() : '/fines';
+        return site_url('fines');
     }
 
     private function homeUrl(): string
     {
-        return rtrim(base_url(), '/') . '/#anggota-denda';
+        return site_url('fines');
     }
 
     private function findOwnFine(int $id, int $userId): ?array
@@ -448,14 +450,14 @@ class FineController extends BaseController
         $status = (string) ($fine['midtrans_transaction_status'] ?? '');
         $type   = (string) ($fine['midtrans_payment_type'] ?? '');
 
-        // Status pembayaran QR Code DANA
-        if ($type === 'dana_qr' || str_starts_with((string) ($fine['midtrans_order_id'] ?? ''), 'DANA-')) {
+        // Status pembayaran QRIS
+        if ($type === 'dana_qr' || $type === 'qris_qr' || str_starts_with((string) ($fine['midtrans_order_id'] ?? ''), 'QRIS-') || str_starts_with((string) ($fine['midtrans_order_id'] ?? ''), 'DANA-')) {
             if ($status === 'waiting_verification') {
                 return ['tipe' => 'info', 'pesan' => 'Bukti pembayaran QRIS sudah diterima dan sedang menunggu verifikasi admin.', 'lunas' => false];
             }
             if ($status === 'rejected') {
                 $alasan = !empty($fine['catatan_admin']) ? ' Alasan: ' . $fine['catatan_admin'] : '';
-                return ['tipe' => 'error', 'pesan' => 'Bukti pembayaran sebelumnya ditolak.' . $alasan . ' Silakan unggah ulang bukti transfer yang valid.', 'lunas' => false];
+                return ['tipe' => 'error', 'pesan' => 'Bukti pembayaran sebelumnya ditolak.' . $alasan . ' Silakan unggah ulang bukti pembayaran QRIS yang valid.', 'lunas' => false];
             }
             return ['tipe' => 'info', 'pesan' => 'Belum ada bukti pembayaran yang dikirim. Silakan scan QRIS dan unggah bukti pembayaran.', 'lunas' => false];
         }

@@ -89,7 +89,7 @@
             </div>
           </a>
 
-          <a class="card svc" href="<?= site_url('dashboard') ?>">
+          <a class="card svc" href="<?= rtrim(base_url(), '/') . '/#anggota' ?>">
             <div class="ico" aria-hidden="true">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>

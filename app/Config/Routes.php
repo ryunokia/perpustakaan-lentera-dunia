@@ -27,16 +27,16 @@ $routes->get('books', static function () {
 
 // Anggota (wajib login)
 $routes->group('', ['filter' => 'auth'], static function ($routes) {
-    $routes->get('dashboard', 'DashboardController::index');
+    $routes->get('dashboard', static fn () => redirect()->to(rtrim(base_url(), '/') . '/#anggota'));
     $routes->get('loans', 'LoanController::index');
     $routes->post('loans/store', 'LoanController::store');
     $routes->post('loans/extend/(:num)', 'LoanController::extend/$1');
     $routes->post('loans/cancel/(:num)', 'LoanController::cancel/$1');
     $routes->get('fines', 'FineController::index');
     $routes->get('fines/return', 'FineController::returned');          // kembali dari halaman pembayaran
-    $routes->get('fines/pay/(:num)', 'FineController::checkout/$1');   // halaman pembayaran QR Code DANA
-    $routes->post('fines/pay/(:num)', 'FineController::pay/$1');       // buat kode & arahkan ke QR Code DANA
-    $routes->post('fines/confirm/(:num)', 'FineController::confirm/$1'); // unggah bukti transfer DANA
+    $routes->get('fines/pay/(:num)', 'FineController::checkout/$1');   // halaman pembayaran QRIS
+    $routes->post('fines/pay/(:num)', 'FineController::pay/$1');       // buat kode & arahkan ke QRIS
+    $routes->post('fines/confirm/(:num)', 'FineController::confirm/$1'); // unggah bukti pembayaran QRIS
     $routes->get('fines/proof/(:num)', 'FineController::proof/$1');    // lihat bukti pembayaran (pemilik/admin)
     $routes->post('fines/sync/(:num)', 'FineController::sync/$1');     // periksa status pembayaran
 });

@@ -112,7 +112,7 @@ class HomeController extends BaseController
      * Ringkasan untuk section #anggota: pinjaman, estimasi denda berjalan,
      * dan denda tercatat beserta status pembayaran Midtrans.
      * Hanya membaca data: notifikasi baru TIDAK ditandai terbaca di sini,
-     * agar tetap tampil di halaman /dashboard seperti sebelumnya.
+     * data ini ditampilkan pada dashboard baru di section #anggota.
      */
     private function memberSummary(int $userId): ?array
     {
@@ -128,6 +128,7 @@ class HomeController extends BaseController
 
         $active    = [];
         $waiting   = [];
+        $history   = [];
         $terlambat = 0;
         $estimasi  = 0;
         $unread    = 0;
@@ -167,6 +168,8 @@ class HomeController extends BaseController
                 }
             } elseif ($loan['status'] === 'menunggu') {
                 $waiting[] = $loan;
+            } elseif (in_array($loan['status'], ['dikembalikan', 'ditolak', 'dibatalkan'], true)) {
+                $history[] = $loan;
             }
         }
 
@@ -209,6 +212,7 @@ class HomeController extends BaseController
             'aturan'         => $aturan,
             'aktif'          => $active,
             'menunggu_list'  => $waiting,
+            'riwayat'        => array_slice($history, 0, 8),
             'kuota'          => (int) $aturan['max_buku'],
             'terpakai'       => count($active) + count($waiting),
             'terlambat'      => $terlambat,

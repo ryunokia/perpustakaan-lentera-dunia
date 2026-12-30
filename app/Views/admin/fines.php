@@ -168,7 +168,7 @@
 <div>
   <div class="row-head">
     <h2>Denda tercatat dan status pembayaran</h2>
-    <span class="small muted">Metode aktif: QRIS (NMID <?= esc($payment->danaNumber) ?>). Verifikasi bukti pembayaran untuk menandai lunas.</span>
+    <span class="small muted">Metode aktif: QRIS (NMID <?= esc($payment->qrisNumber) ?>). Verifikasi bukti pembayaran untuk menandai lunas.</span>
   </div>
   <div class="table-wrap">
     <table>
@@ -224,7 +224,7 @@
                 <?php if (!empty($row['bukti_pembayaran'])): ?>
                   <div style="margin-top:6px;">
                     <a class="btn xs ghost" href="<?= site_url('admin/fines/proof/' . (int) $row['id']) ?>" target="_blank" rel="noopener">
-                      Lihat Bukti Transfer
+                      Lihat Bukti Pembayaran QRIS
                     </a>
                   </div>
                 <?php elseif (!$lunas): ?>

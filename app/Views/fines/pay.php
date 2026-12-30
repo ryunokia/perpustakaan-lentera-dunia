@@ -5,10 +5,9 @@
   $rp         = static fn ($n): string => 'Rp ' . number_format((int) $n, 0, ',', '.');
   $state      = $fine['payment_state'] ?? \App\Models\FineModel::paymentState($fine);
   $orderId    = (string) ($fine['midtrans_order_id'] ?? '');
-  $danaRaw    = $payment->danaRawNumber();
   $nominalRaw = (int) $fine['jumlah_denda'];
-  $backUrl    = ($kembali ?? 'fines') === 'home' ? rtrim(base_url(), '/') . '/#anggota-denda' : site_url('fines');
-  $backLabel  = ($kembali ?? 'fines') === 'home' ? 'Kembali ke Area Anggota' : 'Kembali ke Denda Saya';
+  $backUrl    = site_url('fines');
+  $backLabel  = 'Kembali ke Denda Saya';
   $isWaiting  = $state === 'verifikasi';
   $isRejected = $state === 'ditolak';
 ?>
@@ -42,7 +41,7 @@
         <?php if (!empty($fine['catatan_admin'])): ?>
           Alasan: <?= esc($fine['catatan_admin']) ?>
         <?php endif; ?>
-        Silakan periksa kembali nominal dan unggah ulang bukti transfer yang jelas dan valid.
+        Silakan periksa kembali nominal dan unggah ulang bukti pembayaran QRIS yang jelas dan valid.
       </div>
     <?php endif; ?>
 
@@ -58,17 +57,8 @@
 
         <div class="dana-qr-frame">
           <img src="<?= esc($payment->qrImageUrl()) ?>"
-               alt="QRIS <?= esc($payment->danaAccountName) ?> untuk pembayaran denda"
+               alt="QRIS <?= esc($payment->qrisAccountName) ?> untuk pembayaran denda"
                class="dana-qr-img">
-        </div>
-
-        <div class="dana-account-box">
-          <div class="small muted">NMID</div>
-          <div class="dana-copy-row">
-            <strong class="num dana-number"><?= esc($payment->danaNumber) ?></strong>
-            <button type="button" class="btn xs ghost" data-copy="<?= esc($danaRaw, 'attr') ?>" data-label="Salin Nomor">Salin Nomor</button>
-          </div>
-          <div class="small muted"><?= esc($payment->danaAccountType) ?> &middot; <?= esc($payment->danaAccountName) ?></div>
         </div>
 
         <div class="dana-steps">
@@ -77,7 +67,7 @@
             <li>Buka aplikasi atau mobile banking yang mendukung <strong>QRIS</strong>.</li>
             <li>Pilih menu <strong>Scan / Bayar</strong>, lalu scan QRIS di atas.</li>
             <li>Masukkan nominal tepat sebesar <strong><?= $rp($nominalRaw) ?></strong>.</li>
-            <li>Pastikan nama penerima sesuai sebelum konfirmasi transfer.</li>
+            <li>Pastikan nama penerima sesuai sebelum konfirmasi pembayaran.</li>
             <li>Screenshot / simpan bukti pembayaran berhasil, lalu unggah pada formulir di samping.</li>
           </ol>
         </div>
@@ -117,7 +107,7 @@
               <dd class="num"><?= (int) $fine['hari_terlambat'] ?> hari</dd>
             </div>
             <div class="dana-summary-total">
-              <dt>Total Transfer</dt>
+              <dt>Total Pembayaran</dt>
               <dd class="num">
                 <strong><?= $rp($nominalRaw) ?></strong>
                 <button type="button" class="dana-mini-copy" data-copy="<?= esc((string) $nominalRaw, 'attr') ?>" data-label="Salin">Salin</button>
@@ -127,11 +117,11 @@
         </div>
 
         <div class="card">
-          <h2 style="margin-bottom:6px;"><?= $isWaiting ? 'Bukti Pembayaran Terkirim' : 'Konfirmasi & Unggah Bukti Transfer' ?></h2>
+          <h2 style="margin-bottom:6px;"><?= $isWaiting ? 'Bukti Pembayaran Terkirim' : 'Konfirmasi & Unggah Bukti Pembayaran QRIS' ?></h2>
 
           <?php if ($isWaiting): ?>
             <p class="small muted" style="margin-bottom:14px;">
-              Admin akan memeriksa bukti transfer Anda dan memperbarui status menjadi <strong>Lunas</strong>.
+              Admin akan memeriksa bukti pembayaran Anda dan memperbarui status menjadi <strong>Lunas</strong>.
             </p>
             <?php if (!empty($fine['bukti_pembayaran'])): ?>
               <div class="dana-proof-preview">
@@ -197,7 +187,7 @@
               </div>
 
               <div class="f">
-                <label for="bukti_pembayaran">Upload Bukti Transfer (JPG, PNG, WEBP · maks. 4 MB) <span style="color:var(--bad);">*</span></label>
+                <label for="bukti_pembayaran">Upload Bukti Pembayaran QRIS (JPG, PNG, WEBP · maks. 4 MB) <span style="color:var(--bad);">*</span></label>
                 <input type="file"
                        id="bukti_pembayaran"
                        name="bukti_pembayaran"
@@ -205,7 +195,7 @@
                        required
                        class="dana-file-input">
                 <div class="dana-preview-wrap" id="proofPreviewWrap" style="display:none;">
-                  <img id="proofPreviewImg" alt="Pratinjau bukti transfer">
+                  <img id="proofPreviewImg" alt="Pratinjau bukti pembayaran QRIS">
                   <span class="small muted" id="proofPreviewName"></span>
                 </div>
               </div>
@@ -221,7 +211,7 @@
 
               <div class="btn-row">
                 <button type="submit" class="btn" id="danaSubmitBtn">
-                  <?= $isRejected ? 'Kirim Ulang Bukti Pembayaran' : 'Saya Sudah Transfer & Kirim Bukti' ?>
+                  <?= $isRejected ? 'Kirim Ulang Bukti Pembayaran' : 'Saya Sudah Membayar & Kirim Bukti' ?>
                 </button>
               </div>
             </form>

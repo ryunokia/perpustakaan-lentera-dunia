@@ -4,8 +4,6 @@
   var header = document.getElementById('lpTop');
   var burger = document.getElementById('lpBurger');
   var menu   = document.getElementById('lpMenu');
-  var dock   = document.getElementById('lpDock');
-  var toTop  = document.getElementById('lpToTop');
   var links  = [].slice.call(document.querySelectorAll('.lp-nav a[href^="#"]'));
   if (!header || !menu || !links.length) return;
 
@@ -126,7 +124,7 @@
     }
   } catch (err) { /* abaikan */ }
 
-  /* ---------- Active state menu + tombol kembali ke atas ---------- */
+  /* ---------- Active state menu ---------- */
   var sections = links.map(function (a) {
     return document.getElementById(a.getAttribute('href').slice(1));
   });
@@ -156,12 +154,6 @@
       });
     }
 
-    if (dock && toTop) {
-      var show = window.pageYOffset > 600;
-      dock.classList.toggle('is-visible', show);
-      dock.setAttribute('aria-hidden', show ? 'false' : 'true');
-      toTop.setAttribute('tabindex', show ? '0' : '-1');
-    }
   }
 
   function onScroll() {
@@ -175,4 +167,75 @@
   window.addEventListener('resize', onScroll);
   window.addEventListener('load', update);
   update();
+
+  /* ---------- Menu aksesibilitas ---------- */
+  var a11yTrigger = document.getElementById('lpA11yTrigger');
+  var a11yPanel = document.getElementById('lpA11yPanel');
+  var a11yClose = document.getElementById('lpA11yClose');
+  var a11yReset = document.getElementById('lpA11yReset');
+  var a11yRoot = document.documentElement;
+  var a11yOptions = [].slice.call(document.querySelectorAll('[data-a11y]'));
+  var a11yKey = 'lpA11ySettings';
+
+  function readA11y() {
+    try {
+      return JSON.parse(localStorage.getItem(a11yKey) || '{}');
+    } catch (err) {
+      return {};
+    }
+  }
+
+  function saveA11y(settings) {
+    try { localStorage.setItem(a11yKey, JSON.stringify(settings)); } catch (err) {}
+  }
+
+  function applyA11y(settings) {
+    ['contrast', 'large', 'links', 'motion'].forEach(function (name) {
+      var enabled = settings[name] === true;
+      a11yRoot.classList.toggle('lp-a11y-' + name, enabled);
+      var button = document.querySelector('[data-a11y="' + name + '"]');
+      if (button) button.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+    });
+  }
+
+  var a11ySettings = readA11y();
+  applyA11y(a11ySettings);
+
+  if (a11yTrigger && a11yPanel) {
+    function setA11yOpen(open) {
+      a11yPanel.hidden = !open;
+      a11yTrigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) a11yPanel.querySelector('[data-a11y]').focus();
+    }
+
+    a11yTrigger.addEventListener('click', function () {
+      setA11yOpen(a11yPanel.hidden);
+    });
+    if (a11yClose) a11yClose.addEventListener('click', function () {
+      setA11yOpen(false);
+      a11yTrigger.focus();
+    });
+
+    a11yOptions.forEach(function (button) {
+      button.addEventListener('click', function () {
+        var name = button.getAttribute('data-a11y');
+        a11ySettings[name] = button.getAttribute('aria-pressed') !== 'true';
+        applyA11y(a11ySettings);
+        saveA11y(a11ySettings);
+      });
+    });
+
+    if (a11yReset) a11yReset.addEventListener('click', function () {
+      a11ySettings = {};
+      applyA11y(a11ySettings);
+      saveA11y(a11ySettings);
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && !a11yPanel.hidden) {
+        setA11yOpen(false);
+        a11yTrigger.focus();
+      }
+    });
+  }
 })();

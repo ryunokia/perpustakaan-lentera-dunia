@@ -28,7 +28,7 @@ class RoleFilter implements FilterInterface
         $allowedRoles = $arguments ?? [];
 
         if (!in_array($session->get('peran'), $allowedRoles, true)) {
-            return redirect()->to('/dashboard')
+            return redirect()->to(rtrim(base_url(), '/') . '/#anggota')
                              ->with('error', 'Anda tidak memiliki hak akses untuk membuka halaman tersebut.');
         }
     }

@@ -21,7 +21,7 @@ $navItems = [
     ['label' => 'Beranda',           'url' => $home . '#beranda',    'match' => ['', 'beranda']],
     ['label' => 'Layanan',           'url' => $home . '#layanan',    'match' => ['layanan']],
     ['label' => 'e-Resources: OPAC', 'url' => $home . '#koleksi',    'match' => ['books']],
-    ['label' => 'Area Anggota',      'url' => site_url('dashboard'), 'match' => ['dashboard']],
+    ['label' => 'Area Anggota',      'url' => $home . '#anggota', 'match' => ['dashboard']],
 ];
 ?>
 <!DOCTYPE html>
@@ -112,7 +112,7 @@ $navItems = [
         <li><a href="<?= $home ?>#beranda">Beranda</a></li>
         <li><a href="<?= $home ?>#layanan">Layanan</a></li>
         <li><a href="<?= $home ?>#koleksi">e-Resources: OPAC</a></li>
-        <li><a href="<?= site_url('dashboard') ?>">Area Anggota</a></li>
+        <li><a href="<?= $home ?>#anggota">Area Anggota</a></li>
       </ul>
     </div>
 
