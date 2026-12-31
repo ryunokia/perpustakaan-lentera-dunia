@@ -418,14 +418,16 @@ $langkah = [
               <?php
                 $stok = (int) ($b['stok'] ?? 0);
                 $meta = trim(($b['nama_kategori'] ?? '') . (!empty($b['tahun']) ? ', ' . $b['tahun'] : ''), ', ');
+                $lokasiRak = trim((string) ($b['lokasi_rak'] ?? ''));
               ?>
               <li class="lp-book">
                 <span class="lp-book__spine" aria-hidden="true"></span>
                 <div class="lp-book__body">
-                  <strong><?= esc($b['judul']) ?></strong>
+                  <strong><a href="<?= site_url('books/detail/' . (int) $b['id']) ?>" style="color:inherit;text-decoration:none"><?= esc($b['judul']) ?></a></strong>
                   <span><?= esc($b['pengarang']) ?></span>
                   <small><?= esc($meta) ?></small>
                   <small class="num">Kode <?= esc($b['kode']) ?></small>
+                  <small>Lokasi rak: <?= esc($lokasiRak !== '' ? $lokasiRak : '-') ?></small>
                 </div>
                 <div class="lp-book__side">
                   <span class="lp-tag <?= $stok > 0 ? 'lp-tag--ok' : 'lp-tag--bad' ?>">
@@ -433,7 +435,7 @@ $langkah = [
                   </span>
 
                   <?php if ($stok > 0 && !$isLoggedIn): ?>
-                    <a class="lp-btn lp-btn--ghost lp-btn--sm" href="<?= site_url('login') ?>">Login untuk pinjam</a>
+                    <a class="lp-btn lp-btn--sm" href="<?= site_url('login') ?>">Pinjam</a>
                   <?php elseif ($stok > 0 && !$isAdmin): ?>
                     <form method="post" action="<?= site_url('loans/store') ?>" data-jump="koleksi" data-once>
                       <?= csrf_field() ?>

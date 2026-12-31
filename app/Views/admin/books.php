@@ -44,6 +44,8 @@
           <th>Kode</th>
           <th>Judul</th>
           <th>Pengarang</th>
+          <th>ISBN</th>
+          <th>Lokasi Rak</th>
           <th>Kategori</th>
           <th>Tahun</th>
           <th>Stok</th>
@@ -57,6 +59,8 @@
               <td class="num"><?= esc($book['kode']) ?></td>
               <td><?= esc($book['judul']) ?></td>
               <td><?= esc($book['pengarang']) ?></td>
+              <td><?= esc($book['isbn'] ?? '-') ?></td>
+              <td><?= esc($book['lokasi_rak'] ?? '-') ?></td>
               <td><?= esc($book['nama_kategori'] ?? '-') ?></td>
               <td class="num"><?= esc(!empty($book['tahun']) ? $book['tahun'] : '-') ?></td>
               <td class="num"><?= (int) $book['stok'] ?></td>
@@ -70,7 +74,7 @@
             </tr>
           <?php endforeach; ?>
         <?php else: ?>
-          <tr><td colspan="7" class="empty-row">Belum ada data buku.</td></tr>
+          <tr><td colspan="9" class="empty-row">Belum ada data buku.</td></tr>
         <?php endif; ?>
       </tbody>
     </table>

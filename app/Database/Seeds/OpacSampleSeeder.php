@@ -44,8 +44,31 @@ class OpacSampleSeeder extends Seeder
                 'kategori' => 'Kecerdasan Buatan',
                 'tahun' => '2024',
             ],
+            [
+                'kode' => 'BK-001',
+                'judul' => 'Pemrograman Web Modern dengan CodeIgniter 4',
+                'pengarang' => 'Budi Raharjo',
+                'kategori' => 'Rekayasa Perangkat Lunak',
+                'tahun' => '2025',
+            ],
+            [
+                'kode' => 'BK-002',
+                'judul' => 'Basis Data Relasional & SQL Terapan',
+                'pengarang' => 'Abdul Kadir',
+                'kategori' => 'Basis Data',
+                'tahun' => '2024',
+            ],
         ];
 
+        $lokasiRak = [
+            'MAT-001' => 'Rak A1 - Lantai 1',
+            'MAT-002' => 'Rak A2 - Lantai 1',
+            'MAT-003' => 'Rak B1 - Lantai 1',
+            'MAT-004' => 'Rak B2 - Lantai 1',
+            'MAT-005' => 'Rak C1 - Lantai 2',
+            'BK-001' => 'Rak C2 - Lantai 2',
+            'BK-002' => 'Rak A2 - Lantai 1',
+        ];
         foreach ($samples as $sample) {
             $category = $this->db->table('categories')
                 ->where('nama', $sample['kategori'])
@@ -76,10 +99,29 @@ class OpacSampleSeeder extends Seeder
                     'pengarang' => $sample['pengarang'],
                     'penerbit' => null,
                     'tahun' => $sample['tahun'],
+                    'lokasi_rak' => $lokasiRak[$sample['kode']] ?? null,
+                    'sampul' => null,
                     'stok' => 3,
                     'dibuat_pada' => date('Y-m-d H:i:s'),
                     'diperbarui_pada' => date('Y-m-d H:i:s'),
                 ]);
+            } else {
+                $book = $this->db->table('books')
+                    ->select('id, sampul, lokasi_rak')
+                    ->where('kode', $sample['kode'])
+                    ->get()
+                    ->getRowArray();
+
+                if ($book) {
+                    $update = [];
+                    if (empty($book['lokasi_rak'])) {
+                        $update['lokasi_rak'] = $lokasiRak[$sample['kode']] ?? null;
+                    }
+                    if ($update !== []) {
+                        $update['diperbarui_pada'] = date('Y-m-d H:i:s');
+                        $this->db->table('books')->where('id', (int) $book['id'])->update($update);
+                    }
+                }
             }
         }
     }

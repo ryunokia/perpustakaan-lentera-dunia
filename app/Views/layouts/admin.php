@@ -24,6 +24,7 @@
         <a href="<?= site_url('admin/categories') ?>" class="<?= $seg === 'categories' ? 'on' : '' ?>" <?= $seg === 'categories' ? 'aria-current="page"' : '' ?>>Kategori</a>
         <a href="<?= site_url('admin/transactions') ?>" class="<?= $seg === 'transactions' ? 'on' : '' ?>" <?= $seg === 'transactions' ? 'aria-current="page"' : '' ?>>Peminjaman</a>
         <a href="<?= site_url('admin/fines') ?>" class="<?= $seg === 'fines' ? 'on' : '' ?>" <?= $seg === 'fines' ? 'aria-current="page"' : '' ?>>Denda</a>
+        <a href="<?= site_url('admin/reports') ?>" class="<?= $seg === 'reports' ? 'on' : '' ?>">Laporan</a>
         <a href="<?= site_url('admin/users') ?>" class="<?= $seg === 'users' ? 'on' : '' ?>" <?= $seg === 'users' ? 'aria-current="page"' : '' ?>>Pengguna</a>
       </nav>
     </aside>

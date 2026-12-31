@@ -531,7 +531,7 @@ html.lp-a11y-left .lp-a11y__panel{left:20px;right:auto}
   .lp-filter__actions{width:100%}
   .lp-filter__actions .lp-btn{flex:1}
   .lp-book{flex-wrap:wrap}
-  .lp-book__body{flex-basis:calc(100% - 40px)}
+  .lp-book__body{flex-basis:calc(100% - 72px)}
   .lp-book__side{flex-direction:row;align-items:center;justify-content:space-between;width:100%}
   .lp-loan,.lp-fine{flex-wrap:wrap}
   .lp-loan__side,.lp-fine__side{width:100%;flex-direction:row;justify-content:space-between;align-items:center}

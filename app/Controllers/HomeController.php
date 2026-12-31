@@ -10,6 +10,22 @@ use App\Models\UserModel;
 
 class HomeController extends BaseController
 {
+    public function bookDetail(int $id)
+    {
+        $book = (new BookModel())
+            ->select('books.*, categories.nama AS nama_kategori')
+            ->join('categories', 'categories.id = books.kategori_id', 'left')
+            ->find($id);
+
+        if (!$book) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('Buku tidak ditemukan.');
+        }
+
+        return view('book_detail', [
+            'title' => $book['judul'],
+            'book'  => $book,
+        ]);
+    }
     // Halaman utama one-page (route "/"): termasuk OPAC lengkap di #koleksi
     public function landing()
     {

@@ -14,7 +14,7 @@
     <div class="alert bad" role="alert"><ul><?php foreach ($errors as $error): ?><li><?= esc($error) ?></li><?php endforeach; ?></ul></div>
   <?php endif; ?>
 
-  <form method="post" action="<?= $action ?>">
+  <form method="post" action="<?= $action ?>" enctype="multipart/form-data">
     <?= csrf_field() ?>
     <div class="f">
       <label for="kategori_id">Kategori</label>
@@ -43,6 +43,28 @@
     <div class="f">
       <label for="penerbit">Penerbit</label>
       <input id="penerbit" name="penerbit" maxlength="100" value="<?= esc(old('penerbit', $book['penerbit'] ?? '')) ?>">
+    </div>
+    <div class="f">
+      <label for="isbn">ISBN</label>
+      <input id="isbn" name="isbn" maxlength="30" value="<?= esc(old('isbn', $book['isbn'] ?? '')) ?>" placeholder="Contoh: 978-602-1234-56-7">
+    </div>
+    <div class="f">
+      <label for="lokasi_rak">Lokasi Rak</label>
+      <input id="lokasi_rak" name="lokasi_rak" maxlength="100" value="<?= esc(old('lokasi_rak', $book['lokasi_rak'] ?? '')) ?>" placeholder="Contoh: Rak A2 - Lantai 1">
+    </div>
+    <div class="f">
+      <label for="deskripsi">Deskripsi Buku</label>
+      <textarea id="deskripsi" name="deskripsi" maxlength="5000" rows="5"><?= esc(old('deskripsi', $book['deskripsi'] ?? '')) ?></textarea>
+    </div>
+    <div class="f">
+      <label for="sampul">Sampul Buku</label>
+      <?php if ($isEdit && !empty($book['sampul'])): ?>
+        <div style="margin-bottom:10px;">
+          <img src="<?= base_url($book['sampul']) ?>" alt="Sampul <?= esc($book['judul']) ?>" style="width:120px;height:160px;object-fit:cover;border-radius:8px;border:1px solid #d7e0d8;">
+        </div>
+      <?php endif; ?>
+      <input id="sampul" name="sampul" type="file" accept="image/jpeg,image/png,image/webp">
+      <small class="muted">JPG, JPEG, PNG, atau WebP; maksimal 2 MB.</small>
     </div>
     <div class="f">
       <label for="tahun">Tahun</label>

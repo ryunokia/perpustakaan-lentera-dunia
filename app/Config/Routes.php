@@ -24,10 +24,13 @@ $routes->get('books', static function () {
     $url   = rtrim(base_url(), '/') . '/' . ($query ? '?' . http_build_query($query) : '') . '#koleksi';
     return redirect()->to($url);
 });
+$routes->get('books/detail/(:num)', 'HomeController::bookDetail/$1');
 
 // Anggota (wajib login)
 $routes->group('', ['filter' => 'auth'], static function ($routes) {
     $routes->get('dashboard', static fn () => redirect()->to(rtrim(base_url(), '/') . '/#anggota'));
+    $routes->get('password', 'AuthController::ubahSandi');
+    $routes->post('password', 'AuthController::updatePassword');
     $routes->get('loans', 'LoanController::index');
     $routes->post('loans/store', 'LoanController::store');
     $routes->post('loans/extend/(:num)', 'LoanController::extend/$1');
@@ -73,6 +76,9 @@ $routes->group('admin', ['filter' => 'adminAuth'], static function ($routes) {
     $routes->post('fines/approve/(:num)', 'Admin\FineController::approve/$1');
     $routes->post('fines/reject/(:num)', 'Admin\FineController::reject/$1');
     $routes->get('fines/proof/(:num)', '\App\Controllers\FineController::proof/$1');
+
+    $routes->get('reports', 'Admin\ReportController::index');
+    $routes->get('reports/export/(:segment)', 'Admin\ReportController::export/$1');
 
     $routes->get('users', 'Admin\UserController::index');
     $routes->get('users/create', 'Admin\UserController::create');
