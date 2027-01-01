@@ -9,7 +9,7 @@ class BookModel extends Model
     protected $table            = 'books';
     protected $primaryKey       = 'id';
     protected $returnType       = 'array';
-    protected $allowedFields    = ['kategori_id', 'kode', 'judul', 'pengarang', 'penerbit', 'tahun', 'isbn', 'deskripsi', 'lokasi_rak', 'sampul', 'stok'];
+    protected $allowedFields    = ['kategori_id', 'kode', 'judul', 'pengarang', 'penerbit', 'tahun', 'lokasi_rak', 'stok'];
     protected $useTimestamps    = true;
     protected $createdField     = 'dibuat_pada';
     protected $updatedField     = 'diperbarui_pada';
