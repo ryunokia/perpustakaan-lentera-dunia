@@ -29,8 +29,6 @@ $routes->get('books/detail/(:num)', 'HomeController::bookDetail/$1');
 // Anggota (wajib login)
 $routes->group('', ['filter' => 'auth'], static function ($routes) {
     $routes->get('dashboard', static fn () => redirect()->to(rtrim(base_url(), '/') . '/#anggota'));
-    $routes->get('password', 'AuthController::ubahSandi');
-    $routes->post('password', 'AuthController::updatePassword');
     $routes->get('loans', 'LoanController::index');
     $routes->post('loans/store', 'LoanController::store');
     $routes->post('loans/extend/(:num)', 'LoanController::extend/$1');

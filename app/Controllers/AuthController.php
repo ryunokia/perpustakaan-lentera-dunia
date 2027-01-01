@@ -161,67 +161,6 @@ class AuthController extends BaseController
         return redirect()->to('/login')->with('success', 'Registrasi berhasil! Silakan login.');
     }
 
-    public function ubahSandi()
-    {
-        return view('auth/ubah_sandi');
-    }
-
-    public function updatePassword()
-    {
-        $pesanSandi = 'Kata sandi minimal 6 karakter dan harus mengandung kombinasi huruf serta angka.';
-        $rules = [
-            'kata_sandi_lama' => [
-                'rules'  => 'required',
-                'errors' => ['required' => 'Kata sandi lama wajib diisi.'],
-            ],
-            'kata_sandi_baru' => [
-                'rules'  => 'required|min_length[6]|regex_match[/^(?=.*[A-Za-z])(?=.*\d).+$/]',
-                'errors' => [
-                    'required'    => 'Kata sandi baru wajib diisi.',
-                    'min_length'  => $pesanSandi,
-                    'regex_match' => $pesanSandi,
-                ],
-            ],
-            'konfirmasi_kata_sandi' => [
-                'rules'  => 'required|matches[kata_sandi_baru]',
-                'errors' => [
-                    'required' => 'Konfirmasi kata sandi baru wajib diisi.',
-                    'matches'  => 'Konfirmasi kata sandi tidak cocok.',
-                ],
-            ],
-        ];
-
-        if (!$this->validate($rules)) {
-            return redirect()->back()->with('errors', $this->validator->getErrors());
-        }
-
-        $userModel = new UserModel();
-        $userId = (int) session()->get('user_id');
-        $user = $userModel->find($userId);
-
-        if (!$user) {
-            session()->destroy();
-            return redirect()->to('/login')->with('error', 'Sesi pengguna tidak ditemukan. Silakan login kembali.');
-        }
-
-        $kataSandiLama = (string) $this->request->getPost('kata_sandi_lama');
-        $kataSandiBaru = (string) $this->request->getPost('kata_sandi_baru');
-
-        if (!password_verify($kataSandiLama, $user['kata_sandi'])) {
-            return redirect()->back()->with('error', 'Kata sandi lama tidak sesuai.');
-        }
-
-        if ($kataSandiLama === $kataSandiBaru) {
-            return redirect()->back()->with('error', 'Kata sandi baru harus berbeda dari kata sandi lama.');
-        }
-
-        $userModel->update($userId, [
-            'kata_sandi' => password_hash($kataSandiBaru, PASSWORD_DEFAULT),
-        ]);
-
-        return redirect()->to('/password')->with('success', 'Kata sandi berhasil diperbarui.');
-    }
-
     public function logout()
     {
         session()->destroy();

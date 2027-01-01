@@ -34,7 +34,6 @@
       <nav class="side-menu">
         <a href="<?= site_url('loans') ?>" class="<?= $seg === 'loans' ? 'on' : '' ?>">Peminjaman</a>
         <a href="<?= site_url('fines') ?>" class="<?= $seg === 'fines' ? 'on' : '' ?>">Denda</a>
-        <a href="<?= site_url('password') ?>" class="<?= $seg === 'password' ? 'on' : '' ?>">Ubah Kata Sandi</a>
         <a href="<?= rtrim(base_url(), '/') . '/#anggota' ?>">Kembali</a>
       </nav>
     </aside>
